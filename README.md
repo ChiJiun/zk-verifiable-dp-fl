@@ -11,7 +11,7 @@
 | | EZKL 約束線 | Halo2 秘密隨機性線 |
 |---|---|---|
 | 證明內容 | 裁剪上界與加性關係 `q_noisy = q_clipped + q_noise` | 秘密承諾、commit-before-challenge 情境、Poseidon PRG、centered-binomial 取樣（k=16）、裁剪與加性關係 |
-| 規模 | 15 至 1,991 維完整更新 | d=4，合成資料 |
+| 規模 | 15 至 650 維實際訓練更新；385 至 1,991 維合成稀疏更新（成本量測） | d=4，合成資料 |
 | 噪聲 | 公開種子；`q_noise` 是不受約束的私有 witness | 由設定期秘密與本輪情境在電路內產生 |
 | 能做到 | 綁定被聚合的向量、拒絕 witness 自身不一致的客戶端 | 限制更新幅度；理想機制 ε ≈ 28.84（δ=1e-5） |
 | 做不到 | 限制更新幅度；驗證者視角 ε = ∞ | 高維效用；完整協定的 computational-DP 證明 |
@@ -22,7 +22,7 @@
 |---|---|---|
 | 150/150 份逐更新 Halo2 證明通過、磁碟重驗 150/150、7 類負面探測 1,050/1,050 被拒（3 客戶端 × 10 輪 × 5 seeds） | 實際證明 | `experiments/actual_multiround_halo2/` |
 | 固定 d=4、k=16、10 輪的理想離散機制 ε ≤ 28.84 | 隱私會計 | `experiments/discrete_noise_accounting/` |
-| EZKL 證明閘：替換提交向量、自選電路、驗證失敗旗標、小數殘差都被拒；把篡改移進私有噪聲的更新（每座標 ±10⁶）會被接受，是已知邊界 | 實際證明 | `experiments/proof_gated_round/` |
+| EZKL 證明閘：替換提交向量、自選電路、驗證失敗旗標、小數殘差都被拒；把篡改改以相容的私有噪聲重新證明，或以零裁剪向量搭配每座標 ±10⁶ 的噪聲提交，都會被接受，是已知邊界 | 實際證明 | `experiments/proof_gated_round/` |
 | 重播與零噪聲可通過只驗約束的閘；合法範圍內的符號反轉投毒在所有政策下都通過 | 政策模擬 | `experiments/multiround_threat_matrix/`、`experiments/robust_aggregation/` |
 | 12 個二元資料集中 9 個在預設 DP 參數下保留 90% 以上 FL 準確率 | 效用實驗 | `experiments/binary_dataset_repeatability/` |
 
