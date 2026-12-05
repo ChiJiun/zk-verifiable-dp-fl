@@ -129,7 +129,7 @@
 %====================================================================
 \section*{中文摘要}
 \addcontentsline{toc}{section}{中文摘要}
-聯邦學習（Federated Learning, FL）讓多個客戶端在不集中原始資料的情況下共同訓練模型。客戶端可透過裁剪與加噪限制更新洩露的資訊，但伺服器通常無法核驗這些步驟。本研究實作以零知識證明審計客戶端更新的原型：伺服器檢查證明、更新情境及重播狀態後，才決定是否聚合。研究問題是能否在隱藏客戶端秘密隨機性的同時，驗證更新符合指定的裁剪與離散噪聲規則。
+聯邦學習（Federated Learning, FL）讓多個客戶端在不集中原始資料的情況下共同訓練模型。客戶端可透過裁剪與加噪限制更新洩漏的資訊，但伺服器通常無法核驗這些步驟。本研究實作以零知識證明審計客戶端更新的原型：伺服器檢查證明、更新情境及重播狀態後，才決定是否聚合。研究問題是能否在隱藏客戶端秘密隨機性的同時，驗證更新符合指定的裁剪與離散噪聲規則。
 
 在 3 個客戶端、10 輪與 5 組實驗種子的合成資料實驗中，Halo2 原型產生並重驗了 150 份逐更新證明，拒絕了 1,050 次負面探測。對應的四維理想離散噪聲機制，在替換一個客戶端的資料集、共 10 輪且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.840669$。此上界偏大，且實際協定的完整互動紀錄仍缺乏差分隱私證明。
 
@@ -154,7 +154,7 @@ Because the EZKL constraint line and the noisy baseline use public seeds, the ve
 %====================================================================
 \section{前言}
 %====================================================================
-聯邦學習讓多個客戶端在保留本地資料的情況下共同訓練模型~\cite{mcmahan2017fedavg}。然而，客戶端上傳的梯度或模型更新仍可能洩露訓練樣本~\cite{zhu2019deep,geiping2020inverting}。差分隱私透過限制個別資料對輸出的影響並加入隨機噪聲，降低這類洩露風險~\cite{dwork2014algorithmic,abadi2016dp}。
+聯邦學習讓多個客戶端在保留本地資料的情況下共同訓練模型~\cite{mcmahan2017fedavg}。然而，客戶端上傳的梯度或模型更新仍可能洩漏訓練樣本~\cite{zhu2019deep,geiping2020inverting}。差分隱私透過限制個別資料對輸出的影響並加入隨機噪聲，降低這類洩漏風險~\cite{dwork2014algorithmic,abadi2016dp}。
 
 當聯盟要求所有更新遵守同一套隱私政策時，伺服器必須判斷每份更新是否符合政策。只看含噪更新無法逐筆核驗裁剪及加噪；要求客戶端公開噪聲又會使伺服器能把噪聲扣除。事後統計審計可估計隱私損失下界，但無法據此判定某一次更新是否按指定方式產生~\cite{nasr2023tight}。
 
@@ -183,7 +183,7 @@ Because the EZKL constraint line and the noisy baseline use public seeds, the ve
 \subsection{差分隱私的審計難題與可驗證差分隱私}
 差分隱私的保證不來自輸出本身，而建立在「機制確實被正確執行」的前提上。以成員推論為基礎的事後審計早期需要數千至數百萬次訓練；Nasr 等人~\cite{nasr2023tight} 的主要貢獻之一是把緊審計所需的訓練降到兩次（在審計者可觀察每步 DP-SGD 更新並插入梯度金絲雀的白箱設定下）。但即使成本已大幅下降，審計得到的仍是對隱私損失的統計估計（下界），而不是對某一次執行是否正確加噪的確定性判斷，也無法在單輪、單一客戶端的粒度上做出接受／拒絕決策。安全聚合~\cite{bonawitz2017secagg} 能避免伺服器看到個別更新，但同樣不能保證客戶端有加噪。
 
-可驗證差分隱私（Verifiable DP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地與 shuffle 模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於 zk-SNARK 的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義 client-server-verifier 設定下的 VDDP；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是把「對人的統計信任」轉為「對數學的密碼學確定性」。表~\ref{tab:relwork} 依各文獻原文整理比較（Ahmed 等人只取得摘要）。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的噪聲隨機性（承諾的私有隨機數，搭配聯合擲幣或驗證者提供的公開隨機數），前兩者也在證明中限制輸入值域或驗證輸入真實性；因此「證明內秘密隨機性」本身不是本研究的新貢獻。這些工作處理的是單次統計查詢或本地 DP 資料收集，沒有一項處理多輪聯邦學習的模型更新聚合；Ahmed 等人處理聯邦學習，但摘要未說明噪聲是否在證明內由秘密隨機性產生。本研究 Halo2 線的定位是把這類秘密噪聲證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，目前只在合成 4 維資料上完成。此比較只涵蓋所列文獻，不是窮盡性的文獻調查。
+可驗證差分隱私（Verifiable DP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地與 shuffle 模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於 zk-SNARK 的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義 client-server-verifier 設定下的 VDDP；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是把「對人的統計信任」轉為「對數學的密碼學確定性」。表~\ref{tab:relwork} 整理這些工作與本研究的差異。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的噪聲隨機性（承諾的私有隨機數，搭配聯合擲幣、驗證者提供的公開隨機數或多方承諾隨機數的合成）；Biswas 與 Cormode 另以客戶端子證明限制輸入值域，Bontekoe 等人以簽章驗證輸入真實性；因此「證明內秘密隨機性」本身不是本研究的新貢獻。這些工作處理的是單次統計查詢或本地 DP 資料收集，沒有一項處理多輪聯邦學習的模型更新聚合；Ahmed 等人處理聯邦學習，但摘要未說明噪聲是否在證明內由秘密隨機性產生。本研究 Halo2 線的定位是把這類秘密噪聲證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，目前只在合成 4 維資料上完成。此比較只涵蓋所列文獻，不是窮盡性的文獻調查。
 
 \begin{table}[htbp]
 \centering\small
@@ -195,9 +195,9 @@ Because the EZKL constraint line and the noisy baseline use public seeds, the ve
 \midrule
 Byzantine-robust 聚合~\cite{yin2018byzantine} & 座標中位數、截尾平均，統計剔除離群更新 & 聚合規則（輪數未說明） & 不適用（不驗證加噪） & 不驗證（統計剔除離群值） \\
 Nasr 等人~\cite{nasr2023tight} & 白箱 DP-SGD 統計審計，估計隱私損失下界 & 不適用（DP-SGD 審計） & 不適用（事後統計審計） & 不適用 \\
-Biswas 與 Cormode~\cite{biswas2022verifiable} & 互動式證明驗證 DP 計數與直方圖，二項式噪聲 & 否（單次查詢） & 是（承諾的私有位元 XOR 聯合擲幣） & 是（輸入限 $\{0,1\}$ 或 one-hot） \\
-Bontekoe 等人~\cite{bontekoe2025verifiable} & 本地與 shuffle 模型的可驗證 DP，結合輸入真實性 & 否（本地 DP 資料收集） & 是（客戶端承諾隨機數 XOR 伺服器種子，NIZK 證明） & 是（簽章輸入的真實性，非裁剪） \\
-Wei 等人~\cite{wei2025verifiable} & 基於 zk-SNARK 的可驗證拉普拉斯機制 & 否（單次查詢） & 部分（噪聲保密，但未保證取樣隨機性） & 否（range proof 只限制噪聲） \\
+Biswas 與 Cormode~\cite{biswas2022verifiable} & 互動式證明驗證 DP 計數與直方圖，二項式噪聲 & 否（單次查詢） & 是（承諾的私有位元 XOR 聯合擲幣） & 部分（客戶端子證明輸入屬於 $\{0,1\}$ 或 one-hot） \\
+Bontekoe 等人~\cite{bontekoe2025verifiable} & 本地與 shuffle 模型的可驗證 DP，結合輸入真實性 & 否（本地 DP 資料收集，支援多時段重複收集，非聯邦學習） & 是（客戶端承諾隨機數 XOR 伺服器種子，NIZK 證明） & 否（以簽章驗證輸入真實性，不限制值域） \\
+Wei 等人~\cite{wei2025verifiable} & 基於 zk-SNARK 的可驗證拉普拉斯機制 & 否（單次查詢） & 部分（噪聲保密，但未保證取樣隨機性） & 否（查詢結果未綁定資料；range proof 只限制噪聲） \\
 Sun 與 He~\cite{sun2025vddp} & client-server-verifier 設定下的 VDDP，離散 Laplace & 否（線性查詢與直方圖） & 是（承諾種子 + 驗證者公開擲幣） & 部分（客戶端證明輸入屬於定義域） \\
 Kwon 與 Fan~\cite{kwon2025verifying} & 中位數估計的指數機制驗證 & 否（單次查詢） & 是（資料提供者承諾的隨機數於電路內合成） & 部分（承諾綁定輸入，無範圍檢查） \\
 Ahmed 等人~\cite{ahmed2025zkai} & TinyViT + DP + zk-SNARK + 客戶端選擇的醫療影像 ZK-FL & 聯邦學習框架（輪數未說明） & 無法判定（僅取得摘要） & 無法判定（僅取得摘要） \\
@@ -427,11 +427,11 @@ Adult Income 的 FedAvg 基準在第 5 輪準確率為 0.842、每輪平均 1.02
 
 \begin{table}[H]
 \centering\small
-\caption{約束條件由浮點到 canonical 量化見證的演進}
+\caption{約束條件由浮點到 canonical 量化見證的演進（前兩列的篡改案例為 9 個含噪更新（加性關係）篡改；第三列另加 9 個裁剪篡改，共 18 個。三列分別取自 \texttt{quantized\_constraint\_analysis/}、\texttt{canonical\_witness/}、\texttt{constraint\_profile/}）}
 \label{tab:constraint}
 \begin{tabular}{lccc}
 \toprule
-階段 & 誠實裁剪精確 & 誠實關係精確 & 篡改拒絕 \\
+階段 & 誠實裁剪通過 & 誠實關係精確 & 篡改拒絕 \\
 \midrule
 直接量化浮點條件 & 5/9 & 0/9 & 9/9 \\
 Canonical witness（無容差） & 5/9 & 9/9 & 9/9 \\
