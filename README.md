@@ -26,7 +26,7 @@
 | 重播與零噪聲可通過只驗約束的閘；合法範圍內的符號反轉投毒在所有政策下都通過 | 政策模擬 | `experiments/multiround_threat_matrix/`、`experiments/robust_aggregation/` |
 | 12 個二元資料集中 9 個在預設 DP 參數下保留 90% 以上 FL 準確率 | 效用實驗 | `experiments/binary_dataset_repeatability/` |
 
-每項主張對應的腳本與結果檔，見[主張—證據對照](docs/research/claim-evidence-map.md)與報告附錄 A。
+每項主張對應的腳本與結果檔，見[主張—證據對照](docs/research/claim-evidence-map.md)。
 
 ## 目錄
 
