@@ -35,7 +35,6 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{longtable}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{graphicx}
 \usepackage{float}
@@ -609,7 +608,7 @@ Strengthened gate & 1.00 & 0.090566 & 0.179797 \\
 \label{sec:utility}
 表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。降低噪聲倍率並增加輪數後，Banknote 和 Blood Transfusion 的保留率分別提高到 0.997 和 0.988，顯示結果對參數敏感；由於兩項參數同時改動，無法判定個別影響。Heart Disease 的保留率為 0.831，三組種子中有一組含噪準確率降至 0.443，拉低平均；這項實驗未另行調參。
 
-Titanic 的結果使用移除 \texttt{boat}（救生艇）及 \texttt{body}（遺體編號）的資料：這兩欄在事件發生後才記錄，會洩漏存活標籤。移除後 FedAvg 準確率為 0.756，含噪對照為 0.739，保留率 0.978，仍達門檻。多類別 Iris、Wine、Digits 的保留率分別為 1.000、1.010、0.985；Wine 略高於 1，僅是三組種子的平均結果，無法據此推論加噪能提高準確率。
+Titanic 的結果使用移除 \texttt{boat}（救生艇）及 \texttt{body}（遺體編號）的資料：這兩欄在事件發生後才記錄，會洩漏存活標籤。移除後，FedAvg 準確率由 0.822 降至 0.756，含噪對照為 0.739，保留率 0.978，仍達門檻。多類別 Iris、Wine、Digits 的保留率分別為 1.000、1.010、0.985；Wine 略高於 1，僅是三組種子的平均結果，無法據此推論加噪能提高準確率。
 
 \begin{table}[H]
 \centering\small
@@ -745,7 +744,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
   \item \textbf{證明效能與實用性邊界：單份證明可行，多輪累積成本是瓶頸。}Halo2 4 維單份證明約 1.85 秒、3,840 bytes；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與 proof 大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。$K=50$、$R=20$ 若全部串行證明，外推約需 0.147 小時，證明將是回合流程的主要成本；ARM 裝置量測未完成。
 \end{enumerate}
 審計結果能實際控制聚合，但證據範圍有限：Adult 單輪證明閘接受 2 個、拒絕 1 個更新；尚無惡意更新被拒、因而改變聚合結果的多輪實際軌跡（live ticket 上只有重複提交被拒），多輪威脅矩陣與穩健聚合的閘決策為政策模擬。
-效用方面，12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率，但 Banknote、Blood Transfusion、Heart Disease 三個二元資料集，以及 CoverType 的完整分割與多數非同質切分（含 $K=3$ IID）在固定參數下未達門檻。
+效用方面，12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率，但 Banknote、Blood Transfusion、Heart Disease 三個二元資料集，以及 CoverType 的完整分割、$K=3$ IID 與多數非同質切分在固定參數下未達門檻。
 
 \subsection{執行困難與調整}
 浮點裁剪與加噪直接量化後，誠實更新的等式有 9/9 不成立，因此改採明確的整數見證與容差規則。噪聲部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試初期也遇到 JSON 讀回後的浮點差異，造成模型摘要不符；修正為保留浮點位元的序列化後，透過獨立程序重驗模型鏈。
