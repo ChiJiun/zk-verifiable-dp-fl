@@ -159,7 +159,7 @@ Because the EZKL constraint line and the noisy baseline use public seeds, the ve
 
 當聯盟要求所有更新遵守同一套隱私政策時，伺服器必須判斷每份更新是否符合政策。只看含噪更新無法逐筆核驗裁剪及加噪；要求客戶端公開噪聲又會使伺服器能把噪聲扣除。事後統計審計可估計隱私損失下界，但無法據此判定某一次更新是否按指定方式產生~\cite{nasr2023tight}。
 
-本計畫探討伺服器能否在看不到秘密隨機性和未加噪更新的情況下，以零知識證明核驗更新，並只聚合通過檢查的更新。本研究只處理「裁剪與噪聲是否依協定產生」這一層，\textbf{投毒防禦不在研究範圍內}：合法裁剪範圍內的投毒更新仍可通過證明閘（由電路關係推得，多輪實驗為政策模擬；第~\ref{sec:threatmatrix} 節），穩健聚合只作為部分緩解的補充實驗。以下先說明協定與電路，再分別評估四維原型的隱私和多輪行為，以及高維測試的效用與成本。主要結果的證據索引見附錄~\ref{app:evidence}。
+本計畫探討伺服器能否在看不到秘密隨機性和未加噪更新的情況下，以零知識證明核驗更新，並只聚合通過檢查的更新。本研究只處理「裁剪與噪聲是否依協定產生」這一層，\textbf{投毒防禦不在研究範圍內}：合法裁剪範圍內的投毒更新仍可通過證明閘（由電路關係推得，多輪實驗為政策模擬；第~\ref{sec:threatmatrix} 節），穩健聚合只作為部分緩解的補充實驗。以下先說明協定與電路，再分別評估四維原型的隱私和多輪行為，以及高維測試的效用與成本。
 
 %====================================================================
 \section{研究目的}
@@ -168,7 +168,7 @@ Because the EZKL constraint line and the noisy baseline use public seeds, the ve
 
 \begin{enumerate}
   \item \textbf{噪聲生成過程的算術電路化。}如何把非確定性的噪聲取樣轉成確定性算術電路，使驗證者能確認噪聲確實依協定生成，而不是由客戶端事後挑選？本計畫以「設定期註冊的客戶端秘密 + 伺服器挑戰 + 情境綁定 Poseidon PRG + 離散二項式取樣」在 Halo2 電路內回答（第~\ref{sec:halo2} 節）。
-  \item \textbf{量化對可驗證性與隱私的影響。}ZKML 必須以定點數運算；本計畫量化了量化尺度對模型準確率、證明成本與約束正確性的影響，並證明直接搬入浮點條件會誤拒誠實更新（第~\ref{sec:canonical} 節）。量化尺度對 $(\eps,\delta)$ 的系統性靈敏度曲線未完成，列為限制。
+  \item \textbf{量化對可驗證性與隱私的影響。}ZKML 必須以定點數運算；本計畫量化了量化尺度對模型準確率、證明成本與約束正確性的影響，並以實驗顯示直接搬入浮點條件會誤拒誠實更新（第~\ref{sec:canonical} 節）。量化尺度對 $(\eps,\delta)$ 的系統性靈敏度曲線未完成，列為限制。
   \item \textbf{證明效能與實用性邊界。}量測證明生成時間、驗證時間、證明大小、峰值記憶體與通訊負載，並以 15 至 1,991 維更新、最多 50 客戶端與 20 輪的壓力測試界定成本成長（第~\ref{sec:cost} 節）。原提案的 ARM 邊緣裝置量測未完成，所有數據為 x86 CPU。
 \end{enumerate}
 
@@ -416,7 +416,7 @@ Halo2 秘密隨機性電路（\texttt{halo2\_\allowbreak{}verifiable\_\allowbrea
 %====================================================================
 \section{結果與討論}
 %====================================================================
-本章先檢查基準與量化約束，再報告 Halo2 證明及固定四維的隱私會計，最後討論效用、成本與攻擊實驗。各節同時標示結果所適用的機制與限制。
+本章先檢查基準與量化約束，接著以攻擊實驗說明只驗證約束的缺口，再報告 Halo2 證明、固定四維的隱私會計與投毒邊界，最後討論效用與成本。各節同時標示結果所適用的機制與限制。
 
 \subsection{聯邦學習與加噪更新的基準}
 \label{sec:res-baseline}
@@ -609,7 +609,7 @@ Strengthened gate & 1.00 & 0.090566 & 0.179797 \\
 \label{sec:utility}
 表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。降低噪聲倍率並增加輪數後，Banknote 和 Blood Transfusion 的保留率分別提高到 0.997 和 0.988，顯示結果對參數敏感；由於兩項參數同時改動，無法判定個別影響。Heart Disease 的保留率為 0.831，三組種子中有一組含噪準確率降至 0.443，拉低平均；這項實驗未另行調參。
 
-Titanic 的結果使用移除 \texttt{boat}（救生艇）及 \texttt{body}（遺體編號）的資料：這兩欄在事件發生後才記錄，會洩漏存活標籤。移除後，FedAvg 準確率由 0.822 降至 0.756，含噪對照為 0.739，保留率 0.978，仍達門檻。多類別 Iris、Wine、Digits 的保留率分別為 1.000、1.010、0.985；Wine 略高於 1，僅是三組種子的平均結果，無法據此推論加噪能提高準確率。
+Titanic 的結果使用移除 \texttt{boat}（救生艇）及 \texttt{body}（遺體編號）的資料：這兩欄在事件發生後才記錄，會洩漏存活標籤。移除後 FedAvg 準確率為 0.756，含噪對照為 0.739，保留率 0.978，仍達門檻。多類別 Iris、Wine、Digits 的保留率分別為 1.000、1.010、0.985；Wine 略高於 1，僅是三組種子的平均結果，無法據此推論加噪能提高準確率。
 
 \begin{table}[H]
 \centering\small
@@ -690,7 +690,7 @@ $K$ & 切分 & Label TV & FL & DP & DP/FL & DP 95\% CI 半寬 \\
 
 \subsection{證明成本隨維度的變化}
 \label{sec:cost}
-表~\ref{tab:cost} 彙整兩組 EZKL 實際證明：Iris／Wine／Digits 的完整 15／42／650 維更新，以及與 CoverType 線性與 MLP 參數數量相同的 385／999／1,991 維合成稀疏更新（非實際訓練所得，見表~\ref{tab:proofcfg}），每組 3 seeds、誠實案例全數通過。維度由 15 增至 650 時，證明時間為 5.86 倍、電路列數由 138 增至 5,851、proving key 由 0.89 MB 增至 25.18 MB，而驗證時間與 proof 大小幾乎不變（圖~\ref{fig:cost}）。到 1,991 維時單一證明平均 1.658 秒（3 seeds 最大 1.858 秒）、峰值 RSS 471 MiB。這些數字落在本專題事先設定的綠色門檻內（證明 $\le 10$ 秒、RSS $\le 2$ GiB），但成長趨勢證實審查人指出的 scaling 風險；MLP 僅用於聯邦訓練，EZKL 只證明相同參數數量的更新向量約束，未把前向／反向傳播放入電路。這些高維證明屬於約束線，沒有第~\ref{sec:res-halo2} 節的秘密隨機性，也不繼承第~\ref{sec:privacy} 節的有限 $\eps$。
+表~\ref{tab:cost} 彙整兩組 EZKL 實際證明：Iris／Wine／Digits 的完整 15／42／650 維更新，以及與 CoverType 線性與 MLP 參數數量相同的 385／999／1,991 維合成稀疏更新（非實際訓練所得，見表~\ref{tab:proofcfg}），每組 3 seeds、誠實案例全數通過。維度由 15 增至 650 時，證明時間為 5.86 倍、電路列數由 138 增至 5,851、proving key 由 0.89 MB 增至 25.18 MB，而驗證時間與 proof 大小幾乎不變（圖~\ref{fig:cost}）。到 1,991 維時單一證明平均 1.658 秒（3 seeds 最大 1.858 秒）、峰值 RSS 471 MiB。這些數字落在本專題事先設定的綠色門檻內（證明 $\le 10$ 秒、RSS $\le 2$ GiB），但成長趨勢顯示 scaling 風險確實存在；MLP-16 用於聯邦訓練，1,991 維只取 MLP-32 的參數數量、未實際訓練，EZKL 只證明相同參數數量的更新向量約束，未把前向／反向傳播放入電路。這些高維證明屬於約束線，沒有第~\ref{sec:res-halo2} 節的秘密隨機性，也不繼承第~\ref{sec:privacy} 節的有限 $\eps$。
 
 \begin{table}[H]
 \centering\small
@@ -720,7 +720,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 
 聯邦訓練壓力測試（CoverType 50,000/20,000、Dirichlet 0.5、5 seeds）完成線性 $10\times3$、$25\times10$、$50\times20$ 與 MLP-16 $25\times10$ 共 40 條實際軌跡；clean 與 clipping + 二項式噪聲兩種模式的最終準確率相近（例如 $50\times20$ 為 $0.6384\pm0.0075$ 對 $0.6352\pm0.0108$）。
 
-噪聲幾乎不傷準確率的可能原因是幅度小：每座標噪聲為兩個 $\mathrm{Binomial}(16,\tfrac12)$ 之差乘以 0.01，標準差約 $0.01\sqrt{8}\approx0.028$，約為其他 CoverType 實驗 Gaussian 標準差 0.08 的三分之一，且聚合時再對多個客戶端平均（\path{production_scaling/run_production_scaling.py}）。這項噪聲是壓力測試用的設定，沒有對應的隱私會計；此歸因也未以消融實驗驗證。
+噪聲幾乎不傷準確率的可能原因是幅度小：每座標噪聲為兩個 $\mathrm{Binomial}(16,\tfrac12)$ 之差乘以 0.01，標準差約 $0.01\sqrt{8}\approx0.028$，約為多數 CoverType 實驗 Gaussian 標準差 0.08 的三分之一，且聚合時再對多個客戶端平均（\path{production_scaling/run_production_scaling.py}）。這項噪聲是壓力測試用的設定，沒有對應的隱私會計；此歸因也未以消融實驗驗證。
 
 以 385 維單一證明平均外推，$K=50$、$R=20$ 的 1,000 次更新若全部串行證明約需 0.147 小時、proof 約 11.70 MiB，而訓練本身只需約 27 秒：證明將是回合流程的主要成本，後續需金鑰重用、平行證明、部分參與或證明聚合。此外推值不是實際執行 1,000 份證明。
 
@@ -728,7 +728,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 實驗嚴謹性稽核直接讀取大型資料、非同質與威脅矩陣的原始 CSV：27/27、90/90、48/48 軌跡與 1,440/1,440 決策完整、主鍵無重複、配對完整；程式碼確認先切 train/test、scaler 只在 train fit。33 組配對準確率比較報告 paired difference、95\% CI、Cohen $d_z$、exact permutation $p$ 與 Holm 校正：3 seeds 的最小可能 $p$ 為 0.25、5 seeds 為 0.0625，Holm 校正後 $p<0.05$ 的比較為 0 組。因此除穩健聚合外，本研究的準確率結果定位為描述性 effect、方向與可行性證據，不使用「統計顯著」措辭。補償做法是後續主要比較比照穩健聚合，預先固定至少 10 個 seeds：10 seeds 的 exact sign-flip 最小可能 $p$ 為 $2/2^{10}\approx0.001953$；比較數多時 Holm 門檻更嚴，seed 數應依預先固定的比較數決定。核心腳本、原始與摘要 CSV 的 SHA-256、精確套件版本、硬體 manifest、Rust lockfile、Dockerfile 與跨 OS CI 均已保存。
 
 \subsection{綜合討論}
-四維 Halo2 實驗展示了伺服器如何以實際證明與挑戰狀態核驗更新；隱私上界僅適用於其理想離散機制。高維 EZKL 實驗則量測量化約束及證明成本，並以 Adult 單輪試驗展示聚合可綁定至證明公開的更新。由於高維電路未驗證秘密噪聲的生成，不能由其成本或效用結果推得有限的 $\eps$。跨資料集結果也顯示固定加噪參數未必通用，例如 Heart Disease 與高度非同質的 Dirichlet 0.1 設定皆未達到 90\% 準確率保留率。
+四維 Halo2 實驗展示了伺服器如何以實際證明與挑戰狀態核驗更新；隱私上界僅適用於其理想離散機制。EZKL 實驗則量測量化約束及 15 至 1,991 維的證明成本，並以 Adult 單輪試驗展示聚合可綁定至證明公開的更新。由於高維電路未驗證秘密噪聲的生成，不能由其成本或效用結果推得有限的 $\eps$。跨資料集結果也顯示固定加噪參數未必通用，例如 Heart Disease 與高度非同質的 Dirichlet 0.1 設定皆未達到 90\% 準確率保留率。
 
 %====================================================================
 \section{結論與建議}
@@ -745,7 +745,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
   \item \textbf{證明效能與實用性邊界：單份證明可行，多輪累積成本是瓶頸。}Halo2 4 維單份證明約 1.85 秒、3,840 bytes；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與 proof 大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。$K=50$、$R=20$ 若全部串行證明，外推約需 0.147 小時，證明將是回合流程的主要成本；ARM 裝置量測未完成。
 \end{enumerate}
 審計結果能實際控制聚合，但證據範圍有限：Adult 單輪證明閘接受 2 個、拒絕 1 個更新；尚無惡意更新被拒、因而改變聚合結果的多輪實際軌跡（live ticket 上只有重複提交被拒），多輪威脅矩陣與穩健聚合的閘決策為政策模擬。
-效用方面，12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率，但固定參數在高度非同質切分下未達門檻。
+效用方面，12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率，但 Banknote、Blood Transfusion、Heart Disease 三個二元資料集，以及 CoverType 的完整分割與多數非同質切分（含 $K=3$ IID）在固定參數下未達門檻。
 
 \subsection{執行困難與調整}
 浮點裁剪與加噪直接量化後，誠實更新的等式有 9/9 不成立，因此改採明確的整數見證與容差規則。噪聲部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試初期也遇到 JSON 讀回後的浮點差異，造成模型摘要不符；修正為保留浮點位元的序列化後，透過獨立程序重驗模型鏈。
@@ -772,35 +772,5 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \addcontentsline{toc}{section}{參考文獻}
 \bibliographystyle{unsrtnat}
 \bibliography{ref}
-
-%====================================================================
-\clearpage
-\appendix
-\section{主張—證據—檔案對照}
-\label{app:evidence}
-下表列出主要結論對應的實驗目錄與結果檔。實驗目錄位於 \path{experiments/}，結果檔路徑相對於對應目錄。程式及完整重現方式見 \url{https://github.com/ChiJiun/zk-verifiable-dp-fl}。
-
-\begin{small}
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}P{4.2cm}P{4.9cm}P{5.7cm}@{}}
-\toprule
-主張 & 實驗目錄 & 主要結果檔 \\
-\midrule
-\endhead
-量化誤拒、canonical witness、容差區間、推薦 profile（9/9、18/18） & \path{quantized_constraint_analysis/}, \path{canonical_witness/}, \path{constraint_profile/} & 各目錄 \path{results/*.csv}、\path{summary.md} \\
-EZKL 單輪驗證：更新綁定與私有噪聲的限制 & \path{ezkl_constraint_integration/}, \path{proof_gated_round/} & \path{results/actual_ezkl_summary.md}, \path{results/proof_gated_round.csv}, \path{results/statements.json} \\
-12 個二元與 3 個多類別資料集的準確率保留率 & \path{binary_dataset_repeatability/}, \path{multiclass_repeatability/} & \path{results/multi_dataset_summary.csv}, \path{results/multiclass_summary.csv} \\
-CoverType 樣本量 scaling；非同質與 $K$ scaling & \path{covertype_large_dataset_scaling/}, \path{noniid_client_scaling/} & \path{results/covertype_scaling_summary.csv}, \path{results/noniid_client_summary.csv} \\
-15--650 維與 385--1,991 維 EZKL 成本；$K$ 至 50、$R$ 至 20 & \path{zk_cost_scaling/}, \path{production_scaling/} & \path{results/zk_cost_scaling_summary.csv}, \path{results/actual_ezkl_proof_scaling.csv}, \path{results/scaling_summary.csv} \\
-Halo2 逐更新證明、磁碟重驗、負面探測與成本 & \path{actual_multiround_halo2/} & \path{results_roundtrip/summary.json}, \path{results_roundtrip/seed_*/run.json}, \path{results_roundtrip/seed_*/disk_verification.json} \\
-理想機制的隱私會計與固定裁剪上界分析 & \path{discrete_noise_accounting/} & \path{results/accounting_results.json}, \path{results/fixed_norm_pattern_accounting.json} \\
-公開種子 $\eps=\infty$；條件式 Gaussian 前緣 & \path{gaussian_privacy_accounting/} & \path{results/privacy_accounting_scenarios.csv}, \path{results/privacy_utility_summary.csv} \\
-多輪投毒模擬與穩健聚合 & \path{multiround_threat_matrix/}, \path{robust_aggregation/} & \path{results/threat_summary.csv}, \path{results/robustness_comparisons.csv} \\
-完整性、配對統計、環境與 SHA-256 & \path{experimental_rigor_audit/} & \path{results/completeness.json}, \path{results/paired_effects.csv}, \path{results/sha256_manifest.csv} \\
-跨 OS CI：Ubuntu 與 Windows 重跑會計器測試、Halo2 測試、3 份實際證明與 2 客戶端 × 2 輪軌跡 & repository 根目錄的 \path{.github/workflows/reproducibility-matrix.yml} & GitHub Actions artifact \texttt{reproducibility-<OS>}（不提交到 repository） \\
-\bottomrule
-\end{longtable}
-\end{small}
-
 
 \end{document}
