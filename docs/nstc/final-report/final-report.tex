@@ -38,6 +38,10 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{graphicx}
 \usepackage{float}
+% 尚有浮動體未放置時先清頁，讓表 1 留在第 3 章（同 placeins 的 \FloatBarrier）
+\makeatletter
+\newcommand{\FloatBarrier}{\par\begingroup\let\@elt\relax\edef\@tempa{\@botlist\@deferlist\@dbldeferlist}\ifx\@tempa\@empty\else\clearpage\fi\endgroup}
+\makeatother
 \usepackage{caption}
 \usepackage{enumitem}
 \usepackage{indentfirst}
@@ -130,11 +134,11 @@
 %====================================================================
 \section*{中文摘要}
 \addcontentsline{toc}{section}{中文摘要}
-聯邦學習（Federated Learning, FL）讓多個客戶端在不集中原始資料的情況下共同訓練模型。客戶端可透過裁剪與加噪限制更新洩漏的資訊，但伺服器通常無法核驗這些步驟。本研究實作以零知識證明審計客戶端更新的原型：伺服器檢查證明、更新情境及是否為重播提交後，才決定是否聚合。研究問題是能否在隱藏客戶端秘密隨機性的同時，驗證更新符合指定的裁剪與離散雜訊規則。
+聯邦學習（federated learning, FL）讓多個客戶端在不集中原始資料的情況下共同訓練模型。客戶端可透過裁剪與加噪限制更新洩漏的資訊，但伺服器通常無法核驗這些步驟。本研究實作以零知識證明審計客戶端更新的原型：伺服器檢查證明、更新情境及是否為重播提交後，才決定是否聚合。研究問題是能否在隱藏客戶端秘密隨機性的同時，驗證更新符合指定的裁剪與離散雜訊規則。
 
 在合成資料的多輪實驗中，Halo2 原型產生並重驗了 150 份逐更新證明，拒絕了全部 1,050 次負面探測。對應的 4 維理想離散雜訊機制，在 10 輪、替換一個客戶端的資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$。此數值偏大，代表隱私保護有限，且只適用於理想機制；延伸至完整協定的隱私證明列為後續工作。
 
-另以 EZKL 實作只驗證約束的對照實驗（下稱 EZKL 約束線），量測到最高 1,991 維更新的證明成本，驗證時間與證明大小幾乎不隨維度增加。EZKL 約束線與不附證明的加噪基準使用公開種子，驗證者可扣除雜訊（$\eps=\infty$），因此雜訊須以驗證者不知道的秘密隨機性生成，並在證明內驗證其生成過程。證明不涵蓋本地訓練，合法裁剪範圍內的投毒更新仍可通過，本研究另評估穩健聚合的部分緩解效果。
+另以 EZKL 實作只驗證約束的對照實驗（下稱 EZKL 約束線）。直接量化浮點條件會誤拒誠實更新，改用 canonical 整數見證並設定容差後，可正確接受誠實案例並拒絕篡改案例；在最高 1,991 維的更新上，驗證時間與證明大小幾乎不隨維度增加。EZKL 約束線與不附證明的加噪基準使用公開種子，驗證者可扣除雜訊（$\eps=\infty$），因此雜訊須以驗證者不知道的秘密隨機性生成，並在證明內驗證其生成過程。證明不涵蓋本地訓練，合法裁剪範圍內的投毒更新仍可通過，本研究另評估穩健聚合的部分緩解效果。
 
 \noindent\textbf{關鍵詞：}聯邦學習、差分隱私、零知識證明、ZKML、Halo2、EZKL、可驗證隨機性、證明閘聚合
 
@@ -145,7 +149,7 @@ Federated learning (FL) trains a model without centralizing raw data. Clients ca
 
 In a synthetic multi-round experiment, the Halo2 prototype generated and reverified 150 per-update proofs and rejected all 1,050 negative probes. For the corresponding ideal four-dimensional discrete-noise mechanism, replacing one client's dataset over ten rounds gives an accounted upper bound of $\eps\le 28.84$ at $\delta=10^{-5}$. The bound is large and applies only to the ideal mechanism; extending it to the full protocol is left for future work.
 
-Using a constraint-only EZKL pipeline, we measured proof costs up to 1,991 dimensions, with verification time and proof size nearly constant across dimensions. Because this pipeline and the noisy baseline use public seeds, the verifier can subtract the noise ($\eps=\infty$), so the noise must come from randomness unknown to the verifier, and its generation must be verified inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
+Using a constraint-only EZKL pipeline, we found that directly quantizing floating-point conditions rejects honest updates, whereas canonical integer witnesses with a fixed tolerance accept honest cases and reject tampered ones; up to 1,991 dimensions, verification time and proof size stay nearly constant. Because this pipeline and an unproved noisy DP-FedAvg baseline use public seeds, the verifier can subtract the noise ($\eps=\infty$), so the noise must come from randomness unknown to the verifier, and its generation must be verified inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
 
 \noindent\textbf{Keywords:} federated learning, differential privacy, zero-knowledge proofs, ZKML, Halo2, EZKL, verifiable randomness, proof-gated aggregation
 
@@ -194,10 +198,10 @@ Using a constraint-only EZKL pipeline, we measured proof costs up to 1,991 dimen
 \subsection{差分隱私的審計難題與可驗證差分隱私}
 差分隱私的保證不來自輸出本身，而建立在「機制確實被正確執行」的前提上。以成員推論為基礎的事後審計原本需要大量重複訓練；Nasr 等人~\cite{nasr2023tight} 的主要貢獻之一是把緊緻（tight）審計所需的訓練次數降到兩次（白箱設定：審計者可觀察每步 DP-SGD 更新並插入梯度金絲雀；DP-SGD 指差分隱私隨機梯度下降）。但即使成本已大幅下降，審計得到的仍是對隱私損失的統計估計（下界），而不是對某一次執行是否正確加噪的確定性判斷，也無法在單輪、單一客戶端的粒度上做出接受／拒絕決策。安全聚合~\cite{bonawitz2017secagg} 能避免伺服器看到個別更新，但同樣不能保證客戶端確實加噪。
 
-可驗證差分隱私（Verifiable DP, VDP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地模型與洗牌（shuffle）模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於簡潔非互動零知識論證（zk-SNARK）的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義客戶端—伺服器—驗證者設定下的可驗證分散式差分隱私（verifiable distributed DP, VDDP）；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是以密碼學證明取代對執行者的信任與事後統計估計。表~\ref{tab:relwork} 整理這些工作與本研究的差異。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的雜訊隨機性（承諾的私有隨機數，搭配聯合擲幣、驗證者提供的公開隨機數或多方承諾隨機數的合成）。此外，Biswas 與 Cormode 以客戶端子證明限制輸入值域，Bontekoe 等人以簽章驗證輸入真實性。本研究沿用這類證明內秘密隨機性的作法。在差分隱私訓練方面，Confidential-DPproof~\cite{shamsabadi2024confidential} 以互動式零知識協定向稽核者證明整個 DP-SGD 訓練（含逐樣本裁剪與 Gaussian 雜訊生成）依規執行；VeriDP~\cite{abdolmaleki2026veridp} 以零知識證明逐次驗證 DP-SGD 迭代的梯度計算、逐樣本裁剪與電路內 Gaussian 取樣，並規格化了「客戶端證明、聚合者驗證後才平均」的聯邦延伸，但實驗只涵蓋單一證明者的集中式訓練。這兩項工作的證明範圍包含梯度計算，較本研究廣。上述統計查詢、本地 DP 與集中式訓練的工作，都沒有在多輪聯邦學習中實作並評估逐更新的證明閘；Ahmed 等人~\cite{ahmed2025zkai} 處理多輪聯邦學習，但未說明 DP 雜訊與裁剪是否在證明內受約束（第~\ref{sec:zkfl} 節）。本研究的 Halo2 線（第~\ref{sec:halo2} 節）將這類秘密雜訊證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，並評估情境綁定與重播拒絕，實驗範圍限於合成 4 維資料。
+可驗證差分隱私（verifiable DP, VDP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地模型與洗牌（shuffle）模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於簡潔非互動零知識論證（zk-SNARK）的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義客戶端—伺服器—驗證者設定下的可驗證分散式差分隱私（verifiable distributed DP, VDDP）；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是以密碼學證明取代對執行者的信任與事後統計估計。表~\ref{tab:relwork} 整理這些工作與本研究的差異。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的雜訊隨機性（承諾的私有隨機數，搭配聯合擲幣、驗證者提供的公開隨機數或多方承諾隨機數的合成）。此外，Biswas 與 Cormode 以客戶端子證明限制輸入值域，Bontekoe 等人以簽章驗證輸入真實性。本研究沿用這類證明內秘密隨機性的作法。在差分隱私訓練方面，Confidential-DPproof~\cite{shamsabadi2024confidential} 以互動式零知識協定向稽核者證明整個 DP-SGD 訓練（含逐樣本裁剪與 Gaussian 雜訊生成）依規執行；VeriDP~\cite{abdolmaleki2026veridp} 以零知識證明逐次驗證 DP-SGD 迭代的梯度計算、逐樣本裁剪與電路內 Gaussian 取樣，並規格化了「客戶端證明、聚合者驗證後才平均」的聯邦延伸，但實驗只涵蓋單一證明者的集中式訓練。這兩項工作的證明範圍包含梯度計算，較本研究廣。上述統計查詢、本地 DP 與集中式訓練的工作，都沒有在多輪聯邦學習中實作並評估逐更新的證明閘；Ahmed 等人~\cite{ahmed2025zkai} 處理多輪聯邦學習，但未說明 DP 雜訊與裁剪是否在證明內受約束（第~\ref{sec:zkfl} 節）。本研究的 Halo2 線（第~\ref{sec:halo2} 節）將這類秘密雜訊證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，並評估情境綁定與重播拒絕，實驗範圍限於合成 4 維資料。
 
 \begin{table}[htbp]
-\centering\small
+\centering\footnotesize
 \caption{相關研究比較（依各文獻原文整理）}
 \label{tab:relwork}
 \begin{tabular}{P{2.8cm}P{3.6cm}P{2.3cm}P{2.6cm}P{2.6cm}}
@@ -211,9 +215,11 @@ Bontekoe 等人~\cite{bontekoe2025verifiable} & 本地與洗牌模型的可驗�
 Wei 等人~\cite{wei2025verifiable} & 基於 zk-SNARK 的可驗證拉普拉斯機制 & 否（單次查詢） & 部分（雜訊保密，但未保證取樣隨機性） & 否（查詢結果未綁定資料；範圍證明只限制雜訊） \\
 Sun 與 He~\cite{sun2025vddp} & 客戶端—伺服器—驗證者設定下的 VDDP，離散拉普拉斯 & 否（線性查詢與直方圖） & 是（承諾種子 + 驗證者公開擲幣） & 部分（客戶端證明輸入屬於定義域） \\
 Kwon 與 Fan~\cite{kwon2025verifying} & 中位數估計的指數機制驗證 & 否（單次查詢） & 是（資料提供者承諾的隨機數於電路內合成） & 部分（承諾綁定輸入，無範圍檢查） \\
+Confidential-DPproof~\cite{shamsabadi2024confidential} & 互動式零知識協定證明整個 DP-SGD 訓練（逐樣本裁剪、Gaussian 雜訊） & 否（集中式訓練） & 是（與稽核者互動產生雜訊種子） & 是（逐樣本梯度裁剪） \\
+VeriDP~\cite{abdolmaleki2026veridp} & 零知識證明逐次 DP-SGD 迭代（含梯度計算、電路內 Box--Muller Gaussian 取樣） & 否（實驗為單一證明者的集中式訓練；文中規格化聯邦延伸） & 是（承諾的隨機值經情境綁定雜湊導出種子） & 是（逐樣本梯度裁剪） \\
 Ahmed 等人~\cite{ahmed2025zkai} & TinyViT + DP-SGD（Gaussian）+ zk-SNARK 證明本地訓練步驟 + 啟發式客戶端選擇，醫療影像零知識聯邦學習 & 是（逐輪驗證；實驗 10 個客戶端，文中稱可擴展至 50 個） & 未說明（證明關係只寫出未加噪的更新規則） & 未說明（裁剪屬 DP-SGD 步驟，未說明是否在電路內） \\
-本研究：Halo2 線 & 秘密承諾 + 情境綁定 Poseidon PRG + 二項式雜訊 + 裁剪 + 加性關係 & 是（合成 4 維資料，3 客戶端 × 10 輪） & 是 & 是（量化平方範數上界 $C_q^2=4$） \\
-本研究：EZKL 約束線 & 裁剪上界與加性關係的見證自身一致性 & 否（單輪證明閘） & 否（雜訊為不受約束的私有見證） & 否 \\
+本研究：Halo2 線 & 秘密承諾 + 情境綁定 Poseidon PRG + 二項式雜訊 + 裁剪 + 加性關係 & 是（合成 4 維資料，3 客戶端 × 10 輪） & 是 & 是（量化平方範數上界 $C_q^2=4$，雜訊有界） \\
+本研究：EZKL 約束線 & 裁剪上界與加性關係的見證自身一致性 & 否（單輪證明閘） & 否（雜訊為不受約束的私有見證） & 否（檢查裁剪上界，但雜訊不受約束，提交向量幅度不受限） \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -225,12 +231,13 @@ Ahmed 等人~\cite{ahmed2025zkai} & TinyViT + DP-SGD（Gaussian）+ zk-SNARK 證
 \label{sec:zkfl}
 Ahmed 等人~\cite{ahmed2025zkai} 將 TinyViT、DP-SGD、zk-SNARK 與啟發式客戶端選擇整合為醫療影像零知識聯邦學習（ZK-FL）框架（ZK-FedTransformer++）。該文中，客戶端以 zk-SNARK 證明本地訓練步驟的更新規則（非線性函數以多項式近似），伺服器只聚合通過驗證的更新；DP 則在 DP-SGD 中對裁剪後的梯度加入 Gaussian 雜訊。該文的證明範圍涵蓋本地訓練，較本研究廣；然而文中的證明關係只寫出未加噪的更新規則，未說明雜訊取樣與裁剪是否在電路內受約束、雜訊隨機性由誰產生，以及電路規模與所用的證明系統（表~\ref{tab:relwork}），也未討論重播、零雜訊或把篡改移入雜訊的提交（第~\ref{sec:gap} 節）。本研究的切入點在於把 DP 更新中的裁剪、雜訊生成與加性關係拆解為可實作、可量測、可拒絕篡改的審計條件，並以實際證明與多輪實驗界定此類審計的保證範圍與限制；本研究的貢獻在於系統整合與審計條件的界定，而非提出新的 DP 演算法或證明系統。
 
+\FloatBarrier
 %====================================================================
 \section{研究方法}
 %====================================================================
-\textbf{兩條實驗線的角色。}本研究的主系統是 Halo2 線：它在電路內驗證裁剪上界、秘密雜訊的生成與加性關係，第~\ref{sec:res-halo2}、\ref{sec:privacy} 節的證明、多輪與隱私結果都來自這條線。EZKL 約束線是對照與成本基準：它只檢查見證自身的一致性，雜訊不受約束且種子公開，用來說明只驗證約束的缺口（第~\ref{sec:res-constraint}、\ref{sec:gap} 節），並量測 15 至 1,991 維更新的證明成本（第~\ref{sec:cost} 節）；它的結果不繼承 Halo2 線的隱私保證。跨資料集與大型資料的效用實驗（第~\ref{sec:utility} 節）使用公開種子的 Gaussian 雜訊，不屬於上述任一實驗線；多輪威脅矩陣與穩健聚合是沿用 EZKL 約束線提交紀錄格式的政策模擬，壓力測試的二項式雜訊不附證明。
+本章先說明兩條實驗線的角色，再界定威脅模型與保證邊界，接著說明系統流程與本報告使用的定義、量化見證與容差、Halo2 秘密隨機性電路、隱私會計、證明閘與穩健聚合，最後列出實驗設定與超參數。
 
-本章先界定威脅模型與保證邊界，再說明系統流程與本報告使用的定義，接著介紹量化見證與容差、Halo2 秘密隨機性電路、隱私會計、證明閘與穩健聚合，最後列出實驗設定與超參數。
+\textbf{兩條實驗線的角色。}本研究的主系統是 Halo2 線：它在電路內驗證裁剪上界、秘密雜訊的生成與加性關係，第~\ref{sec:res-halo2}、\ref{sec:privacy} 節的證明、多輪與隱私結果都來自這條線。EZKL 約束線是對照與成本基準：它只檢查見證自身的一致性，雜訊不受約束且種子公開，用來說明只驗證約束的缺口（第~\ref{sec:res-constraint}、\ref{sec:gap} 節），並量測 15 至 1,991 維更新的證明成本（第~\ref{sec:cost} 節）；它的結果不繼承 Halo2 線的隱私保證。跨資料集與大型資料的效用實驗（第~\ref{sec:utility} 節）使用公開種子的 Gaussian 雜訊，不屬於上述任一實驗線；多輪威脅矩陣與穩健聚合是沿用 EZKL 約束線提交紀錄格式的政策模擬，壓力測試的二項式雜訊不附證明。
 
 \subsection{威脅模型與保證邊界}
 \label{sec:threat}
@@ -242,9 +249,9 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 圖~\ref{fig:arch} 為一輪流程。設 $K$ 個客戶端、共 $R$ 輪，第 $t$ 輪伺服器持有全域模型 $w_t$，客戶端 $k$ 本地訓練後得到更新 $\Delta w_{t,k}=w_{t,k}-w_t$。FedAvg 直接加權平均；受保護的更新先裁剪再加噪：
 \begin{equation}
 \Delta w^{\mathrm{clip}}_{t,k}=\Delta w_{t,k}\cdot\min\!\left(1,\frac{C}{\lVert\Delta w_{t,k}\rVert_2}\right),\qquad
-\widetilde{\Delta w}_{t,k}=\Delta w^{\mathrm{clip}}_{t,k}+z_{t,k};
+\widetilde{\Delta w}_{t,k}=\Delta w^{\mathrm{clip}}_{t,k}+z_{t,k},
 \end{equation}
-採用證明閘時，客戶端對裁剪、雜訊生成及加噪提交零知識證明 $\pi$；伺服器只聚合通過證明、情境與重播檢查的更新。
+其中 $C$ 為 $L_2$ 裁剪上界，$z_{t,k}$ 為客戶端加入的雜訊向量（各實驗的雜訊分布見表~\ref{tab:hparams}）。採用證明閘時，客戶端對裁剪、雜訊生成及加噪提交零知識證明 $\pi$；伺服器只聚合通過證明、情境與重播檢查的更新。
 
 \begin{figure}[H]
 \centering
@@ -256,7 +263,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 ]
 \node[box, fill=blue!8] (train) {本地訓練\\$\Delta w_{t,k}$};
 \node[box, fill=blue!8, right=of train] (clip) {裁剪與量化\\$\qclip$};
-\node[box, fill=blue!8, right=of clip] (commit) {承諾 $\qclip$\\（鹽值）};
+\node[box, fill=blue!8, right=of clip] (commit) {承諾 $\mathrm{cm}$\\（$\qclip$ 與鹽值）};
 \node[box, fill=red!8, right=of commit, yshift=1.5cm] (chal) {伺服器發出\\單次挑戰 $c$};
 \node[box, fill=violet!10, below=2.05cm of chal] (prg) {情境綁定 Poseidon PRG\\$\mathrm{seed}=F(\mathrm{secret},\ \mathrm{ctx})$\\$\mathrm{ctx}=(k,t,\mathrm{model},\mathrm{nonce},\mathrm{cm},c)$};
 \node[box, fill=violet!10, left=of prg] (samp) {離散二項式取樣\\$\qnoise$};
@@ -292,14 +299,13 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \end{equation}
 本報告採用客戶端層級替換相鄰（client-level replace-one adjacency）：$D$ 與 $D'$ 只差在一個客戶端的完整本地資料集被替換；下文的「替換一個客戶端」皆指此定義（第~\ref{sec:privacy-method} 節）。
 
-\textbf{情境、PRG 與 ticket。}圖~\ref{fig:arch} 的 $\mathrm{ctx}=(k,t,\mathrm{model},\mathrm{nonce},\mathrm{cm},c)$ 依序為客戶端編號、輪次、全域模型摘要、公開的一次性隨機數（nonce）、挑戰前的更新承諾 $\mathrm{cm}$ 與伺服器挑戰 $c$。$F(\mathrm{secret},\mathrm{ctx})$ 是以設定階段註冊的客戶端秘密為金鑰、對 $\mathrm{ctx}$ 計算的帶金鑰（keyed）Poseidon PRG，輸出經 canonical 位元分解（即唯一的位元分解，分解值須小於域模數）後作為雜訊取樣位元。Ticket 是伺服器為每個（客戶端、輪次）保存的一次性提交狀態，記錄預期的公開情境欄位；任何一次提交（包含格式錯誤或驗證失敗者）都會把它標為已消耗，之後的重複提交視為重播而拒絕，情境與 ticket 不符者則以情境不符為由拒絕\footnote{\path{experiments/halo2_verifiable_randomness/src/federated.rs}}。
+\textbf{情境、PRG 與 ticket。}圖~\ref{fig:arch} 的 $\mathrm{ctx}=(k,t,\mathrm{model},\mathrm{nonce},\mathrm{cm},c)$ 依序為客戶端編號、輪次、全域模型摘要、公開的一次性隨機數（nonce）、挑戰前的更新承諾 $\mathrm{cm}$ 與伺服器挑戰 $c$。$F(\mathrm{secret},\mathrm{ctx})$ 是以設定階段註冊的客戶端秘密為金鑰、對 $\mathrm{ctx}$ 計算的帶金鑰（keyed）Poseidon PRG，輸出經 canonical 位元分解（即唯一的位元分解，分解值須小於域模數）後作為雜訊取樣位元。Ticket 是伺服器為每個（客戶端、輪次）保存的一次性提交狀態，記錄預期的公開情境欄位；任何一次提交（包含格式錯誤或驗證失敗者）都會把它標為已消耗，之後的重複提交視為重播而拒絕，情境與 ticket 不符者則以情境不符為由拒絕\footnote{本報告腳註中的路徑皆相對於程式碼儲存庫 \url{https://github.com/ChiJiun/zk-verifiable-dp-fl} 的根目錄；此處為 \path{experiments/halo2_verifiable_randomness/src/federated.rs}。}。
 
 \textbf{本報告用語。}以下用語在全文意義固定：
 \begin{itemize}
   \item \textbf{見證（witness）}：證明者交給電路、不公開的輸入值，例如 $\qclip$ 與 $\qnoise$。
   \item \textbf{profile}：一組固定的電路與量化參數（維度、尺度、裁剪上界、容差）。Halo2 線使用固定的 4 維 profile（第~\ref{sec:halo2} 節）；EZKL 約束線的「推薦 profile」見第~\ref{sec:canonical} 節。
   \item \textbf{提交紀錄（artifact）}：EZKL 約束線與多輪威脅矩陣為每份更新輸出的 JSON 紀錄檔，含客戶端、輪次、模型摘要、公開雜訊種子、$\qclip$、$\qnoise$、$\qnoisy$ 與證明結果。
-  \item \textbf{ticket}：伺服器為每個（客戶端、輪次）保存的一次性提交狀態，見上段。
   \item \textbf{ungated／current gate／strengthened gate}：多輪威脅矩陣比較的三種伺服器政策。Ungated 接受所有更新；current gate 檢查證明、裁剪與加性關係；strengthened gate 另加情境綁定、重播保護與雜訊生成政策，其中雜訊生成檢查以攻擊程式設定的旗標模擬，並非實際驗證（第~\ref{sec:gap} 節）。
   \item \textbf{證明閘}（proof gate）：伺服器在聚合前驗證每份更新的證明，並依所採政策檢查裁剪、加性關係、情境與重播，只聚合全部通過者的流程。
   \item \textbf{加噪基準}：以公開種子產生 Gaussian 雜訊、不附證明的差分隱私 FedAvg（DP-FedAvg）對照組。
@@ -330,7 +336,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm。\footnote{容差計算見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，是為了在三種尺度上沿用同一個固定的 ppm 規則，且此值仍遠低於篡改案例的最小超額 73,300 ppm。\footnote{容差計算見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗的量化尺度不同。}本報告的更新見證與推論模型使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -364,7 +370,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
   \item 雜訊為 $k=16$ 的中心化二項式分布 $Z_i=\mathrm{Binomial}(2k,\tfrac12)-k$，即 16 個正位元減 16 個負位元；
   \item $\qclip[i]\in\{-1,0,1\}$、平方範數 $\le C_q^2=4$，且 $\qnoisy=\qclip+\qnoise$。
 \end{enumerate}
-第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能依有限支撐的機率質量函數進行隱私會計。
+第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。在 $d=4$ 時，第 7 項的平方範數上界已由逐座標截斷自然滿足；電路仍明確加入此約束，以便日後擴充到 $d>4$ 或較小的 $C_q^2$。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能依有限支撐的機率質量函數進行隱私會計。
 
 \subsection{隱私會計方法}
 \label{sec:privacy-method}
@@ -393,16 +399,16 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 \toprule
 資料集 & 規模／模型 & 用途 \\
 \midrule
-UCI Adult Income & 線性二元 & FedAvg 與加噪基準、量化、EZKL 約束檢查與單輪證明閘 \\
+UCI Adult Income & 48,842 筆；線性 10 參數（9 特徵） & FedAvg 與加噪基準、量化、EZKL 約束檢查與單輪證明閘 \\
 12 個二元表格資料集（含 UCI Heart Disease） & 303--4,601 筆、線性 & 準確率保留率重複實驗（3 組種子） \\
 Iris／Wine／Digits & 15／42／650 參數 & 多類別保留率；完整更新向量 EZKL 成本（3 組種子） \\
-Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數 & 大型資料規模變化、$K\in\{3,10\}$ 非同質、威脅矩陣、$K$ 至 50 與 $R$ 至 20、穩健聚合、385--1,991 維 EZKL 成本（合成更新） \\
+Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗另含 MLP-32 參數數量 1,991（合成更新） & 大型資料規模變化、$K\in\{3,10\}$ 非同質、威脅矩陣、$K$ 至 50 與 $R$ 至 20、穩健聚合、385--1,991 維 EZKL 成本（合成更新） \\
 合成 4 維資料 & 邏輯斯迴歸（4 參數） & Halo2 秘密隨機性電路、3×10×5 逐更新證明與獨立程序重驗 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-評估流程：同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、配對 Cohen $d_z$、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
+評估流程：同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合（Adult 基準例外：其沿用的前處理程式在切分前對全體資料擬合標準化與類別編碼）。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、配對 Cohen $d_z$、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
 
 \begin{table}[H]
 \centering\footnotesize
@@ -460,11 +466,11 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 
 \subsection{聯邦學習與加噪更新的基準}
 \label{sec:res-baseline}
-Adult Income 的 FedAvg 基準在第 5 輪準確率為 0.842，裁剪加噪後為 0.839。FedAvg 可作為衡量加噪效用代價的對照，但無法逐筆核驗更新；加噪基準使用公開種子，因此也無法對驗證者提供有限的隱私預算（第~\ref{sec:gap} 節）。另以 Adult 線性模型測試 EZKL 量化：尺度 $8/12/16$ 的準確率皆約 0.841，證明時間為 0.139／0.178／0.150 秒，每份證明約 11.8 KB。
+Adult Income 的 FedAvg 基準在第 5 輪準確率為 0.842，裁剪加噪後為 0.839。FedAvg 可作為衡量加噪效用代價的對照，但無法逐筆核驗更新；加噪基準使用公開種子，因此也無法對驗證者提供有限的隱私預算（第~\ref{sec:gap} 節）。另以 Adult 線性模型測試推論端的 EZKL 量化（原計畫推論模型量化的前置測試，與更新見證的量化無關）：尺度 $8/12/16$ 的準確率皆約 0.841，證明時間為 0.139／0.178／0.150 秒，每份證明約 11.8 KB。
 
 \subsection{量化約束、EZKL 證明與證明閘聚合}
 \label{sec:res-constraint}
-在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例僅 5 個符合裁剪上界，沒有一個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 4,200 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
+在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例（3 個客戶端 × 3 種尺度）僅 5 個符合裁剪上界，沒有一個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 4,200 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
 
 \begin{table}[H]
 \centering\small
@@ -519,16 +525,18 @@ Wine & 1.0095 & 0.8762 & 0.6095 & 0.4571 \\
 \centering\small
 \caption{多輪威脅矩陣（一）：約束違規與情境／隨機性缺口（clean DP 最終準確率 0.4953）。攻擊依序為加性關係篡改（relation tamper）、裁剪繞過（clip bypass）、重播（replay）與零雜訊（zero noise），英文名稱對應圖~\ref{fig:threat} 的標籤；裁剪繞過為把放大部分留在 $\qclip$ 的攻擊，不涵蓋調整私有雜訊的攻擊者。三種政策的閘決策均為政策模擬；strengthened gate 的雜訊生成檢查是攻擊程式設定的旗標，不是實際驗證。}
 \label{tab:threat-gap}
-\begin{tabular}{lrrrr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
 \toprule
- & \multicolumn{2}{c}{惡意更新接受率} & \multicolumn{2}{c}{clean 保留率} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-攻擊 & Current & Strengthened（模擬） & Current & Strengthened（模擬） \\
+ & \multicolumn{3}{c}{惡意更新接受率} & \multicolumn{3}{c}{clean 保留率} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+攻擊 & Ungated & Current & Strengthened（模擬） & Ungated & Current & Strengthened（模擬） \\
 \midrule
-加性關係篡改 & 0.00 & 0.00 & 0.5858 & 0.5858 \\
-裁剪繞過 & 0.00 & 0.00 & 0.5858 & 0.5858 \\
-重播 & 1.00 & 0.00 & 0.9759 & 0.7184 \\
-零雜訊 & 1.00 & 0.00 & 1.1978 & 0.5858 \\
+加性關係篡改 & 1.00 & 0.00 & 0.00 & 1.1295 & 0.5858 & 0.5858 \\
+裁剪繞過 & 1.00 & 0.00 & 0.00 & 1.2276 & 0.5858 & 0.5858 \\
+重播 & 1.00 & 1.00 & 0.00 & 0.9759 & 0.9759 & 0.7184 \\
+零雜訊 & 1.00 & 1.00 & 0.00 & 1.1978 & 1.1978 & 0.5858 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -625,7 +633,7 @@ Strengthened gate（模擬） & 1.00 & 0.0906 & 0.1798 \\
 \end{tabular}
 \end{table}
 
-作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。這組實驗把反向更新再縮放至裁剪上界；威脅矩陣則僅反轉符號。3,000/3,000 次決策（含 300/300 惡意更新）全部通過 strengthened gate（政策模擬）。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
+作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。這組實驗把反向更新再縮放至裁剪上界；威脅矩陣則僅反轉符號。3,000/3,000 次決策（含 300/300 惡意更新）全部通過 strengthened gate（政策模擬）。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（兩項比較的 Holm 校正後 $p$ 均為 0.003906；表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
 
 \begin{table}[H]
 \centering\small
@@ -740,7 +748,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{zk_cost_scaling.png}
-\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為標準差，峰值 RSS 的縱軸未從 0 起；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一組長條另含證明與審計中繼資料。}
+\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為 95\% CI（3 組種子），與表~\ref{tab:cost} 一致；峰值 RSS 的縱軸未從 0 起，約 410 MiB 為執行環境的基礎記憶體，650 維時只增加約 16 MiB（約 4\%）；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一組長條另含證明與審計中繼資料。}
 \label{fig:cost}
 \end{figure}
 
@@ -751,10 +759,10 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 以 385 維單一證明平均外推，$K=50$、$R=20$ 的 1,000 次更新若全部循序證明約需 530 秒（約 8.8 分鐘）、證明總大小約 11.70 MiB，而訓練本身只需約 27 秒；證明將是每輪流程的主要成本，後續需金鑰重用、平行證明、部分參與或證明聚合。此為外推值，並未實際執行 1,000 份證明。
 
 \subsection{可重現性與統計證據強度}
-可重現性檢查直接讀取大型資料、非同質與威脅矩陣的原始 CSV：27/27、90/90、48/48 軌跡與 1,440/1,440 決策完整、紀錄的識別欄位無重複、配對完整；並以程式碼確認先切分訓練／測試集，標準化只在訓練集上擬合。33 組配對準確率比較均報告配對差、95\% CI、Cohen $d_z$、精確置換檢定 $p$ 值與 Holm 校正：3 組種子的最小可能 $p$ 為 0.25、5 組種子為 0.0625，Holm 校正後 $p<0.05$ 的比較為 0 組。因此除穩健聚合外，本研究的準確率結果屬描述性的效果量、方向與可行性證據。後續主要比較將比照穩健聚合，預先固定至少 10 組種子：10 組種子的精確符號翻轉檢定最小可能 $p$ 為 $2/2^{10}\approx0.001953$；比較數多時 Holm 門檻更嚴，種子數應依預先固定的比較數決定。核心程式、原始與摘要 CSV 的 SHA-256 雜湊值、精確套件版本、硬體規格紀錄、Rust 相依套件鎖定檔（lockfile）、Dockerfile 與跨作業系統的持續整合測試設定均保存於本計畫的程式碼儲存庫。
+可重現性檢查直接讀取大型資料、非同質與威脅矩陣的原始 CSV：27/27、90/90、48/48 軌跡與 1,440/1,440 決策完整、紀錄的識別欄位無重複、配對完整；並以程式碼確認先切分訓練／測試集，標準化只在訓練集上擬合。大型資料、非同質與威脅矩陣的 33 組配對準確率比較（不含第~\ref{sec:threatmatrix} 節的穩健聚合）均報告配對差、95\% CI、Cohen $d_z$、精確置換檢定 $p$ 值與 Holm 校正：3 組種子的最小可能 $p$ 為 0.25、5 組種子為 0.0625，Holm 校正後 $p<0.05$ 的比較為 0 組。因此除穩健聚合外，本研究的準確率結果屬描述性的效果量、方向與可行性證據。後續主要比較將比照穩健聚合，預先固定至少 10 組種子：10 組種子的精確符號翻轉檢定最小可能 $p$ 為 $2/2^{10}\approx0.001953$；比較數多時 Holm 門檻更嚴，種子數應依預先固定的比較數決定。核心程式、原始與摘要 CSV 的 SHA-256 雜湊值、精確套件版本、硬體規格紀錄、Rust 相依套件鎖定檔（lockfile）、Dockerfile 與跨作業系統的持續整合測試設定均保存於本計畫的程式碼儲存庫（\url{https://github.com/ChiJiun/zk-verifiable-dp-fl}）。
 
 \subsection{綜合討論}
-綜合以上結果：(1) 4 維 Halo2 原型以實際證明與 ticket 狀態逐筆核驗更新，把裁剪、秘密雜訊與加性關係綁在同一份證明中，理想機制的會計值為 $\eps\le28.84$；(2) EZKL 約束線顯示量化見證需採 canonical 規則與容差，約束證明在 15 至 1,991 維間均在 2 秒內、驗證時間幾乎不變，但不驗證雜訊生成，因此不提供有限 $\eps$；(3) 跨資料集結果（公開種子 Gaussian 雜訊，非 Halo2 機制）顯示固定加噪參數的效用隨資料集與切分而異，Heart Disease 與 Dirichlet 0.1 等設定需另行調參。
+兩條實驗線回答不同的問題，結果彼此互補。EZKL 約束線以較低成本檢查見證的算術一致性，能延伸到 1,991 維，並找出量化見證的設計規則；但它的雜訊不受約束、種子公開，只能說明「只驗證約束」缺少什麼。Halo2 線補上秘密雜訊生成、情境綁定與重播拒絕，代價是目前只支援固定 4 維 profile。因此本研究的設計取捨是：以 Halo2 線確認協定能在電路內正確實作，以 EZKL 約束線估計擴展到高維時的證明成本；要把 Halo2 線擴展到高維，必須同時重新設計電路與隱私會計（第~\ref{sec:privacy} 節）。跨資料集結果（公開種子 Gaussian 雜訊，非 Halo2 機制）另外說明，固定加噪參數的效用代價隨資料集與切分而異。
 
 %====================================================================
 \section{結論與建議}
