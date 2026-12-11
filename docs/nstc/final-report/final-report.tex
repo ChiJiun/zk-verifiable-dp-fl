@@ -270,7 +270,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \node[box, fill=violet!10, left=of samp] (rel) {$\qnoisy=\qclip+\qnoise$\\$\sum\qclip^2\le C_q^2$};
 \node[box, fill=violet!10, left=of rel] (proof) {Halo2 證明 $\pi$\\公開 $\qnoisy$};
 \node[box, fill=red!8, below=0.95cm of proof] (verify) {驗證 $\pi$、情境\\與 ticket};
-\node[box, fill=green!10, right=of verify] (agg) {只聚合通過者\\（平均／中位數／截尾）};
+\node[box, fill=green!10, right=of verify] (agg) {只聚合通過者\\（平均）};
 \node[box, fill=green!10, right=of agg] (next) {$w_{t+1}$ 綁定\\下一輪情境};
 \draw[arrow] (train) -- (clip);
 \draw[arrow] (clip) -- (commit);
@@ -331,7 +331,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，是為了在三種尺度上沿用同一個固定的 ppm 規則，且此值仍遠低於裁剪篡改案例的最小超額 73,300 ppm。\footnote{容差計算見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，因為同一個 ppm 規則在三種尺度的評估中都能區分誠實與篡改案例，且此值仍遠低於裁剪篡改案例的最小超額 73,300 ppm。\footnote{容差的選擇區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗線的量化尺度不同。}兩條實驗線與不同維度的成本實驗使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -377,7 +377,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 實際電路以帶金鑰的 Poseidon 取代理想均勻位元；上述會計僅適用於理想機制，不涵蓋增刪（add/remove）相鄰、選擇性中止與樣本層級（record-level）DP-SGD；高維模型的適用條件見第~\ref{sec:privacy} 節。
 
 \subsection{證明閘聚合與穩健聚合}
-兩條實驗線的證明閘檢查項目不同。Halo2 線的伺服器只在證明驗證、裁剪與加性關係、情境與 ticket 檢查同時通過時接受更新，下一輪的模型摘要再綁入情境。EZKL 約束線的單輪證明閘檢查證明、裁剪平方和、關係殘差，以及提交向量與證明中的 $\qnoisy$ 一致，不含情境與重播檢查（第~\ref{sec:gap} 節說明此差異的後果）。被接受的更新經平均後更新全域模型（Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均，其餘實驗依樣本數加權）。針對合法範圍內的投毒，另比較均值、座標中位數與每側 20\% 截尾平均~\cite{yin2018byzantine}。
+兩條實驗線的證明閘檢查項目不同。Halo2 線的伺服器只在證明驗證（裁剪與加性關係由電路約束）、情境與 ticket 檢查同時通過時接受更新，下一輪的模型摘要再綁入情境。EZKL 約束線的單輪證明閘檢查證明、裁剪平方和、關係殘差，以及提交向量與證明中的 $\qnoisy$ 一致，不含情境與重播檢查（第~\ref{sec:gap} 節說明此差異的後果）。被接受的更新經平均後更新全域模型（Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均，其餘實驗依樣本數加權）。針對合法範圍內的投毒，另比較均值、座標中位數與每側 20\% 截尾平均~\cite{yin2018byzantine}。
 
 \subsection{實驗設定與評估流程}
 \label{sec:setup}
@@ -400,7 +400,7 @@ Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗�
 \end{tabular}
 \end{table}
 
-評估流程：效用實驗中，同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、配對 Cohen $d_z$、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
+評估流程：效用實驗中，同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
 
 \begin{table}[H]
 \centering\footnotesize
@@ -455,7 +455,7 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 
 \subsection{量化約束、EZKL 證明與證明閘聚合}
 \label{sec:res-constraint}
-在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例（3 個客戶端 × 3 種尺度）僅 5 個符合裁剪上界，沒有一個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 4,200 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
+在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例（3 個客戶端 × 3 種尺度）僅 5 個符合裁剪上界，沒有一個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 4,200 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}；容差由同一組案例決定，此為樣本內結果）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
 
 \begin{table}[H]
 \centering\small
@@ -564,7 +564,7 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \label{sec:threatmatrix}
 即使隨機性電路正確，更新層級的證明仍不驗證更新由指定資料與最佳化器產生。攻擊者若提交反向但仍在裁剪上界內的更新，並加入合法雜訊，此更新滿足兩條實驗線的全部約束，必定通過證明閘；這是第~\ref{sec:threat} 節威脅模型所界定的邊界。因此更新層級的證明閘不等同於本地訓練正確性的證明，也不能防禦任意投毒。
 
-作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。攻擊者把反向更新縮放至裁剪上界並加入合法雜訊；本實驗不產生證明；依上段論證，假設證明閘接受此類更新，比較各聚合器的效果。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（兩項比較的 Holm 校正後 $p$ 均為 0.003906；表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
+作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。攻擊者把反向更新縮放至裁剪上界，並加入與誠實客戶端相同設定的 Gaussian 雜訊（倍率 0.03）；本實驗不產生證明；依上段論證，假設證明閘接受此類更新，比較各聚合器的效果。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（兩項比較的 Holm 校正後 $p$ 均為 0.003906；表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
 
 \begin{table}[H]
 \centering\small
@@ -585,7 +585,7 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \label{sec:utility}
 本節的加噪使用公開種子的 Gaussian 雜訊，沒有經過 Halo2 電路驗證，驗證者視角的隱私預算為 $\eps=\infty$（第~\ref{sec:gap} 節）；結果只說明固定裁剪與加噪參數在不同資料上的效用代價，不能用來評估 Halo2 機制的效用。
 
-表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。未達門檻的 Banknote 與 Blood Transfusion 另做參數掃描：雜訊倍率 0.04 並增加輪數（Banknote 10 輪、Blood Transfusion 15 輪）時，保留率分別達 0.9970 與 0.9882，顯示結果對參數敏感；Heart Disease 的保留率為 0.8309，未另行調參。Titanic 已移除事件後才記錄的救生艇編號（boat）與遺體編號（body）兩個欄位，以避免標籤洩漏。多類別 Iris、Wine、Digits 的保留率分別為 1.0000、1.0095、0.9846。
+表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。未達門檻的 Banknote 與 Blood Transfusion 另做參數掃描：雜訊倍率 0.04 並增加輪數（Banknote 10 輪、Blood Transfusion 15 輪）時，保留率分別達 0.9970 與 0.9882（掃描中的最佳設定），顯示結果對參數敏感；Heart Disease 的保留率為 0.8309，未另行調參。Titanic 已移除事件後才記錄的救生艇編號（boat）與遺體編號（body）兩個欄位，以避免標籤洩漏。多類別 Iris、Wine、Digits 的保留率分別為 1.0000、1.0095、0.9846（Wine 略高於 1 屬 3 組種子平均下的隨機差異）。
 
 \begin{table}[H]
 \centering\small
@@ -611,7 +611,7 @@ Titanic（已去除 boat／body） & 1,309 & 0.7557 & 0.7392 & 0.9781 & 是 \\
 \end{tabular}
 \end{table}
 
-在 Forest CoverType 上，樣本量實驗（5 輪、3 組種子）中完整 464,809 筆訓練集的保留率為 0.8846，其中僅裁剪的保留率為 0.9733，其餘落差來自加噪。切分實驗（3 輪、5 組種子）固定 100,000 筆、比較 $K\in\{3,10\}$ 與 IID／Dirichlet $\alpha=0.5/0.1$ 切分，保留率介於 0.7624（$K=3$、$\alpha=0.1$）與 0.9620（$K=10$、IID）之間，6 種設定中有 4 種低於 90\%；其中 $K=10$ IID 的 FL 準確率在第 3 輪仍在上升、尚未收斂，因此其較高的保留率不代表 DP 在較多客戶端下更穩健。固定的裁剪與雜訊參數因此不具跨資料集與跨切分的效用穩健性。
+在 Forest CoverType 上，樣本量實驗（5 輪、3 組種子）中完整 464,809 筆訓練集的保留率為 0.8846，其中僅裁剪的保留率為 0.9733，其餘落差來自加噪。切分實驗（3 輪、5 組種子）固定 100,000 筆、比較 $K\in\{3,10\}$ 與 IID／Dirichlet $\alpha=0.5/0.1$ 切分，保留率介於 0.7624（$K=3$、$\alpha=0.1$）與 0.9620（$K=10$、IID）之間，6 種設定中有 4 種低於 90\%；其中 $K=10$ IID 的 FL 準確率（0.6079）低於 $K=3$ IID（0.6895），較高的保留率部分來自較低的 FL 基準，不代表 DP 在較多客戶端下更穩健。固定的裁剪與雜訊參數因此不具跨資料集與跨切分的效用穩健性。
 
 \subsection{證明成本隨維度的變化}
 \label{sec:cost}
