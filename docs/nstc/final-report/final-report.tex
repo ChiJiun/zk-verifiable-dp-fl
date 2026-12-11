@@ -149,7 +149,7 @@ Federated learning (FL) trains a model without centralizing raw data. Clients ca
 
 In a synthetic multi-round experiment, the Halo2 prototype generated and reverified 150 per-update proofs and rejected all 1,050 negative probes. For the corresponding ideal four-dimensional discrete-noise mechanism, replacing one client's dataset over ten rounds gives an accounted upper bound of $\eps\le 28.84$ at $\delta=10^{-5}$. The bound is large and applies only to the ideal mechanism; extending it to the full protocol is left for future work.
 
-Using a constraint-only EZKL pipeline, we found that directly quantizing floating-point conditions rejects honest updates, whereas canonical integer witnesses with a fixed tolerance accept honest cases and reject tampered ones; up to 1,991 dimensions, verification time and proof size stay nearly constant. Because this pipeline and an unproved noisy DP-FedAvg baseline use public seeds, the verifier can subtract the noise ($\eps=\infty$), so the noise must come from randomness unknown to the verifier, and its generation must be verified inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
+Using a constraint-only EZKL pipeline, we found that directly quantizing floating-point conditions rejects honest updates, whereas canonical integer witnesses with a fixed tolerance accept honest cases and reject tampered ones; up to 1,991 dimensions, verification time and proof size stay nearly constant. Because this pipeline and a noisy DP-FedAvg baseline without proofs use public seeds, the verifier can subtract the noise ($\eps=\infty$), so the noise must come from randomness unknown to the verifier, and its generation must be verified inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
 
 \noindent\textbf{Keywords:} federated learning, differential privacy, zero-knowledge proofs, ZKML, Halo2, EZKL, verifiable randomness, proof-gated aggregation
 
@@ -336,7 +336,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，是為了在三種尺度上沿用同一個固定的 ppm 規則，且此值仍遠低於篡改案例的最小超額 73,300 ppm。\footnote{容差計算見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，是為了在三種尺度上沿用同一個固定的 ppm 規則，且此值仍遠低於裁剪篡改案例的最小超額 73,300 ppm。\footnote{容差計算見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗的量化尺度不同。}本報告的更新見證與推論模型使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -370,7 +370,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
   \item 雜訊為 $k=16$ 的中心化二項式分布 $Z_i=\mathrm{Binomial}(2k,\tfrac12)-k$，即 16 個正位元減 16 個負位元；
   \item $\qclip[i]\in\{-1,0,1\}$、平方範數 $\le C_q^2=4$，且 $\qnoisy=\qclip+\qnoise$。
 \end{enumerate}
-第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。在 $d=4$ 時，第 7 項的平方範數上界已由逐座標截斷自然滿足；電路仍明確加入此約束，以便日後擴充到 $d>4$ 或較小的 $C_q^2$。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能依有限支撐的機率質量函數進行隱私會計。
+第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。在 $d=4$ 時，第 7 項的平方範數上界可由同項的逐座標值域約束推得；電路仍明確加入此約束，以便日後擴充到 $d>4$ 時沿用。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能依有限支撐的機率質量函數進行隱私會計。
 
 \subsection{隱私會計方法}
 \label{sec:privacy-method}
@@ -408,7 +408,7 @@ Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗�
 \end{tabular}
 \end{table}
 
-評估流程：同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合（Adult 基準例外：其沿用的前處理程式在切分前對全體資料擬合標準化與類別編碼）。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、配對 Cohen $d_z$、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
+評估流程：同一種子下 FedAvg、僅裁剪、裁剪加噪三種設定共用訓練／測試切分（80/20，分層）、客戶端切分、模型初始化與訓練資料洗牌順序，前處理只在訓練集上擬合（Adult 基準例外，見第~\ref{sec:res-baseline} 節）。加性關係篡改案例把 $\qnoisy$ 偏移 1 個量化單位（裁剪篡改案例見表~\ref{tab:constraint}）。成本指標包含證明／驗證時間、證明大小、電路列數、證明金鑰大小、以 5 至 20 ms 間隔取樣的程序峰值常駐記憶體（RSS），以及應用層通訊負載（精簡 JSON 格式的更新、證明與審計中繼資料，不含網路封包標頭）。統計上以種子為獨立單位，報告配對平均差、Student-t 95\% 信賴區間（CI）、配對 Cohen $d_z$、雙尾精確符號翻轉置換檢定（exact sign-flip permutation test）與檢定族層級的 Holm 校正~\cite{holm1979simple}。
 
 \begin{table}[H]
 \centering\footnotesize
@@ -467,6 +467,8 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 \subsection{聯邦學習與加噪更新的基準}
 \label{sec:res-baseline}
 Adult Income 的 FedAvg 基準在第 5 輪準確率為 0.842，裁剪加噪後為 0.839。FedAvg 可作為衡量加噪效用代價的對照，但無法逐筆核驗更新；加噪基準使用公開種子，因此也無法對驗證者提供有限的隱私預算（第~\ref{sec:gap} 節）。另以 Adult 線性模型測試推論端的 EZKL 量化（原計畫推論模型量化的前置測試，與更新見證的量化無關）：尺度 $8/12/16$ 的準確率皆約 0.841，證明時間為 0.139／0.178／0.150 秒，每份證明約 11.8 KB。
+
+\textbf{Adult 前處理的錯誤。}事後檢查發現，Adult 沿用的前處理程式有三項錯誤：測試檔標籤結尾的句點未移除，使該檔的正例全被標為負例；缺值（?）未被移除，而成為一個類別；標準化與類別編碼在切分前對全體資料擬合。因此資料的正例比例約為 16\%（正確應約 24\%），本節的 Adult 準確率與全部預測為多數類的 0.8395 相近，只能作為流程測試，不能作為效用證據；效用評估以第~\ref{sec:utility} 節的 12 個二元資料集與 CoverType 為準。第~\ref{sec:res-constraint} 節的量化約束實驗使用同一份資料產生的更新，但檢查的是見證的算術關係，結論不依賴準確率；以修正後的資料重跑時，具體的 ppm 數值可能略有不同。
 
 \subsection{量化約束、EZKL 證明與證明閘聚合}
 \label{sec:res-constraint}
@@ -748,7 +750,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{zk_cost_scaling.png}
-\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為 95\% CI（3 組種子），與表~\ref{tab:cost} 一致；峰值 RSS 的縱軸未從 0 起，約 410 MiB 為執行環境的基礎記憶體，650 維時只增加約 16 MiB（約 4\%）；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一組長條另含證明與審計中繼資料。}
+\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為 95\% CI（3 組種子），與表~\ref{tab:cost} 一致；峰值 RSS 的縱軸未從 0 起，15 維時峰值已約 410 MiB，650 維只增加約 16 MiB（約 4\%）；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一組長條另含證明與審計中繼資料。}
 \label{fig:cost}
 \end{figure}
 
@@ -776,7 +778,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 對第~2 章三個研究問題的回答如下：
 \begin{enumerate}
   \item \textbf{雜訊生成過程的算術電路化：完成（限固定 4 維 profile）。}Halo2 電路由設定階段註冊的秘密與本輪情境，經 Poseidon PRG、canonical 位元分解與 $k=16$ 中心化二項式取樣產生雜訊，並與裁剪、加性關係一起證明；150 份逐更新證明決定是否聚合，1,050 次負面探測全數被拒（第~\ref{sec:res-halo2} 節）。在更新相關數值中只公開 $\qnoisy$（另公開情境欄位與承諾），理想機制的會計值為 $\eps\le28.84$（第~\ref{sec:privacy} 節）。對照實驗顯示，若雜訊不在證明內生成（EZKL 約束線與加噪基準），驗證者可扣除雜訊（第~\ref{sec:gap} 節），這正是需要秘密隨機性電路的原因；385 至 1,991 維的更新尚無雜訊生成電路。
-  \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例沒有一個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。Adult 推論模型在定點尺度 $8/12/16$ 下準確率皆約 0.841。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
+  \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例沒有一個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。Adult 推論模型在定點尺度 $8/12/16$ 下準確率皆約 0.841（流程測試，見第~\ref{sec:res-baseline} 節）。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
   \item \textbf{證明效能與實用性邊界：部分完成。}已在 x86 CPU 上完成量測，單份證明可行，多輪累積成本是瓶頸。Halo2 4 維單份證明約 1.85 秒、3,840 位元組；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與證明大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。$K=50$、$R=20$ 若全部循序證明，外推約需 530 秒（約 8.8 分鐘），證明將是每輪流程的主要成本。未完成：原提案的 ARM 邊緣裝置量測。
 \end{enumerate}
 實際控制聚合的證據來自 Adult 單輪證明閘（接受 2 個、拒絕 1 個更新）與 Halo2 多輪實驗的重播拒絕（使用實際 ticket 狀態；其餘 6 種探測在 ticket 的隔離副本上執行）；多輪威脅矩陣與穩健聚合的閘決策為政策模擬。
@@ -786,7 +788,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \subsection{執行困難與調整}
 直接量化浮點裁剪與加噪時，9 個誠實案例的加性關係皆不成立，因此改採 canonical 整數見證與容差規則。雜訊部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試曾因 JSON 序列化後還原的浮點數值差異，造成模型摘要不符；改以保留浮點數完整位元的序列化格式後，已透過獨立程序重驗模型鏈。
 
-本研究的電路聚焦於更新審計；提案中的本地訓練證明、量化尺度對隱私預算的系統性分析、ARM 量測，以及 Heart Disease 的 MLP 與 MNIST CNN 實驗，列為後續工作（第~\ref{sec:limits} 節）。
+本研究的電路聚焦於更新審計；提案中的本地訓練證明、量化尺度對隱私預算的系統性分析、ARM 量測，以及 Heart Disease 的 MLP 與 MNIST CNN 實驗，列為後續工作；Adult 前處理修正後的重跑也列入後續工作（第~\ref{sec:limits} 節）。
 
 \subsection{限制與後續工作}
 \label{sec:limits}
