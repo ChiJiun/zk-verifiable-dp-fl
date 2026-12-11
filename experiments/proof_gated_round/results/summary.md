@@ -23,7 +23,7 @@ Adversarial cases (real EZKL):
 - attack_fractional_residual: client_reported_verified=True, server_verified=True, clip_ok=True, relation_ok=False, binding_ok=True, accepted=False
 
 Known boundary - unconstrained private noise (real EZKL, accepted by design of this circuit):
-- boundary_adaptive_noise: server_verified=True, clip_sum_sq=98890825.0, relation_sum_sq=0.0, max|q_noisy|=7531, accepted=True
+- boundary_adaptive_noise: server_verified=True, clip_sum_sq=99992218.0, relation_sum_sq=0.0, max|q_noisy|=5875, accepted=True
 - boundary_arbitrary_magnitude: server_verified=True, clip_sum_sq=0.0, relation_sum_sq=0.0, max|q_noisy|=1000000, accepted=True
 
 Interpretation:
