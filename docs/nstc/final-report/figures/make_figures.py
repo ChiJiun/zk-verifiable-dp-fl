@@ -147,15 +147,20 @@ def multiround_halo2() -> None:
     save(fig, "multiround_halo2.png")
 
 
+def ci95(row: dict, std_key: str) -> float:
+    n = int(row["runs"])
+    return float(t.ppf(0.975, n - 1) * float(row[std_key]) / np.sqrt(n))
+
+
 def zk_cost_scaling() -> None:
     rows = read_csv(EXP / "zk_cost_scaling" / "results" / "zk_cost_scaling_summary.csv")
     labels = [f"{r['dataset'].capitalize()}\n(d={r['vector_dim']})" for r in rows]
     positions = np.arange(len(rows))
     fig, axes = plt.subplots(1, 3, figsize=(8.2, 2.6))
-    axes[0].errorbar(positions, [float(r["prove_sec_mean"]) for r in rows], yerr=[float(r["prove_sec_std"]) for r in rows], marker="o", markersize=3, capsize=3, color="#1565C0")
-    axes[0].set(title="EZKL proving time", ylabel="Seconds (mean ± SD)")
-    axes[1].errorbar(positions, [float(r["pipeline_peak_rss_mib_mean"]) for r in rows], yerr=[float(r["pipeline_peak_rss_mib_std"]) for r in rows], marker="o", markersize=3, capsize=3, color="#D84315")
-    axes[1].set(title="Peak RSS of the full run", ylabel="MiB (mean ± SD)")
+    axes[0].errorbar(positions, [float(r["prove_sec_mean"]) for r in rows], yerr=[ci95(r, "prove_sec_std") for r in rows], marker="o", markersize=3, capsize=3, color="#1565C0")
+    axes[0].set(title="EZKL proving time", ylabel="Seconds (mean ± 95% CI)")
+    axes[1].errorbar(positions, [float(r["pipeline_peak_rss_mib_mean"]) for r in rows], yerr=[ci95(r, "pipeline_peak_rss_mib_std") for r in rows], marker="o", markersize=3, capsize=3, color="#D84315")
+    axes[1].set(title="Peak RSS of the full run", ylabel="MiB (mean ± 95% CI)")
     width = 0.36
     axes[2].bar(positions - width / 2, [float(r["update_payload_bytes_mean"]) / 1024 for r in rows], width, label="Update only", color="#43A047")
     axes[2].bar(positions + width / 2, [float(r["s2_payload_bytes_mean"]) / 1024 for r in rows], width, label="Update + proof + audit data", color="#7E57C2")
