@@ -1,9 +1,9 @@
 # DP updater baseline DP-FedAvg Summary
 
-- Initial accuracy: 0.694851
-- Final accuracy: 0.838776
-- Best accuracy: 0.844201
-- Mean round time: 1.2266 sec
+- Initial accuracy: 0.726147
+- Final accuracy: 0.815036
+- Best accuracy: 0.816584
+- Mean round time: 1.6942 sec
 
 Configuration:
 - clients: 3

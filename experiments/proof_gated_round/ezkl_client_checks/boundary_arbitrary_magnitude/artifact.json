@@ -63,7 +63,7 @@
     ]
   },
   "checks": {
-    "clip_lhs_sum_sq": 98890825,
+    "clip_lhs_sum_sq": 99992218,
     "clip_bound_excess": 0,
     "relation_linf_gap": 0,
     "clip_ok": true,
