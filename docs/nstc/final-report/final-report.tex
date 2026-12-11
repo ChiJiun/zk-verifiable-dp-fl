@@ -306,7 +306,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
   \item \textbf{見證（witness）}：證明者交給電路、不公開的輸入值，例如 $\qclip$ 與 $\qnoise$。
   \item \textbf{profile}：一組固定的電路與量化參數（維度、尺度、裁剪上界、容差）。Halo2 線使用固定的 4 維 profile（第~\ref{sec:halo2} 節）；EZKL 約束線的「推薦 profile」見第~\ref{sec:canonical} 節。
   \item \textbf{提交紀錄（artifact）}：EZKL 約束線為每份更新輸出的 JSON 紀錄檔，含客戶端、輪次、模型摘要、公開雜訊種子、$\qclip$、$\qnoise$、$\qnoisy$ 與證明結果。
-  \item \textbf{證明閘}（proof gate）：伺服器在聚合前驗證每份更新的證明，並依所採政策檢查裁剪、加性關係、情境與重播，只聚合全部通過者的流程。
+  \item \textbf{證明閘}（proof gate）：伺服器在聚合前驗證每份更新的證明，並檢查裁剪與加性關係（Halo2 線另檢查情境與重播），只聚合全部通過者的流程。
   \item \textbf{加噪基準}：以公開種子產生 Gaussian 雜訊、不附證明的差分隱私 FedAvg（DP-FedAvg）對照組。
   \item \textbf{準確率保留率}：含噪模式與未加噪 FedAvg 的最終平均準確率之比；\textbf{clean 保留率}：攻擊下的最終準確率與同一種子無攻擊（clean）DP 軌跡最終準確率之比，逐種子計算後平均。準確率保留率以事先固定的 90\% 為門檻。
 \end{itemize}
@@ -324,7 +324,7 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \sum_i \qclip[i]^2 \le (Cs)^2+\lambda,\qquad \qnoisy[i]=\qclip[i]+\qnoise[i]\ \ \forall i,
 \label{eq:constraints}
 \end{equation}
-其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差由誠實案例最大超額 4,200 ppm 與篡改案例最小超額 73,300 ppm 之間的安全區間決定。
+其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差依本報告的 9 個誠實案例決定，取自誠實案例最大超額 4,200 ppm 與篡改案例最小超額 73,300 ppm 之間的安全區間。
 
 \textbf{ppm 的換算。}超額以裁剪上界的百萬分之一表示，容差再由 ppm 換回絕對整數：
 \begin{equation}
@@ -377,11 +377,11 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 實際電路以帶金鑰的 Poseidon 取代理想均勻位元；上述會計僅適用於理想機制，不涵蓋增刪（add/remove）相鄰、選擇性中止與樣本層級（record-level）DP-SGD；高維模型的適用條件見第~\ref{sec:privacy} 節。
 
 \subsection{證明閘聚合與穩健聚合}
-伺服器只在證明驗證、裁剪檢查、關係檢查、情境與重播檢查同時通過時接受更新；被接受的更新經平均後更新全域模型（Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均，其餘實驗依樣本數加權），下一輪的模型摘要再綁入情境。針對合法範圍內的投毒，另比較均值、座標中位數與每側 20\% 截尾平均~\cite{yin2018byzantine}。
+兩條實驗線的證明閘檢查項目不同。Halo2 線的伺服器只在證明驗證、裁剪與加性關係、情境與 ticket 檢查同時通過時接受更新，下一輪的模型摘要再綁入情境。EZKL 約束線的單輪證明閘檢查證明、裁剪平方和、關係殘差，以及提交向量與證明中的 $\qnoisy$ 一致，不含情境與重播檢查（第~\ref{sec:gap} 節說明此差異的後果）。被接受的更新經平均後更新全域模型（Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均，其餘實驗依樣本數加權）。針對合法範圍內的投毒，另比較均值、座標中位數與每側 20\% 截尾平均~\cite{yin2018byzantine}。
 
 \subsection{實驗設定與評估流程}
 \label{sec:setup}
-表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（$K=3$、5 輪、本地訓練 1 個 epoch、$C=1.0$、雜訊倍率 0.08）\footnote{Adult 沿用的前處理程式未正確處理測試檔標籤與缺值，因此本報告不報告 Adult 的模型準確率。這兩組實驗檢查的是更新向量的量化與證明關係，只涉及更新的數值，不涉及標籤。}；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
+表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（$K=3$、5 輪、本地訓練 1 個 epoch、$C=1.0$、雜訊倍率 0.08）\footnote{Adult 沿用的前處理程式未正確處理標籤與缺值，因此本報告不報告 Adult 的模型準確率。這兩組實驗把訓練所得的更新當作量化與證明的測試向量；所檢查的算術關係不依賴標籤是否正確，但第~\ref{sec:res-constraint} 節的超額 ppm 與案例數是這組更新的實測值。}；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
 
 \begin{table}[H]
 \centering\small
@@ -404,7 +404,7 @@ Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗�
 
 \begin{table}[H]
 \centering\footnotesize
-\caption{各實驗的訓練超參數（取自各實驗的設定檔或程式預設值；PyTorch 實驗的最佳化器均為 Adam，除另註者外皆為本地訓練 1 個 epoch；聚合依樣本數加權，Halo2 多輪與穩健聚合的均值為均勻平均）}
+\caption{各實驗的訓練超參數（取自各實驗的設定檔或程式預設值；PyTorch 實驗的最佳化器均為 Adam，除另註者外皆為本地訓練 1 個 epoch；聚合依樣本數加權，Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均）}
 \label{tab:hparams}
 \begin{tabular}{P{2.5cm}P{2.8cm}P{1.6cm}P{2.3cm}P{2.3cm}P{1.9cm}}
 \toprule
@@ -564,7 +564,7 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \label{sec:threatmatrix}
 即使隨機性電路正確，更新層級的證明仍不驗證更新由指定資料與最佳化器產生。攻擊者若提交反向但仍在裁剪上界內的更新，並加入合法雜訊，此更新滿足兩條實驗線的全部約束，必定通過證明閘；這是第~\ref{sec:threat} 節威脅模型所界定的邊界。因此更新層級的證明閘不等同於本地訓練正確性的證明，也不能防禦任意投毒。
 
-作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。攻擊者把反向更新縮放至裁剪上界並加入合法雜訊；本實驗不產生證明，直接以聚合器處理這些更新，對應證明閘接受此類更新後的情形。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（兩項比較的 Holm 校正後 $p$ 均為 0.003906；表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
+作為緩解措施，穩健聚合實驗（CoverType 訓練 50,000／測試 20,000、$K=10$、$R=5$、Dirichlet 0.5、20\% 攻擊者、10 組種子）比較均值、座標中位數與截尾平均。攻擊者把反向更新縮放至裁剪上界並加入合法雜訊；本實驗不產生證明；依上段論證，假設證明閘接受此類更新，比較各聚合器的效果。相較於均值，座標中位數的 clean 保留率配對增益為 $0.1988\pm0.0404$、截尾平均 $0.1541\pm0.0306$，雙尾精確符號翻轉檢定 $p=0.001953$（兩項比較的 Holm 校正後 $p$ 均為 0.003906；表~\ref{tab:robust}）。穩健聚合是本研究唯一達統計顯著的實驗，但座標中位數與截尾平均的 clean 保留率分別約為 0.59 與 0.54，僅能部分緩解；完整處理此邊界需要本地訓練來源證明或更嚴謹的穩健學習（robust learning）分析。
 
 \begin{table}[H]
 \centering\small
@@ -585,7 +585,7 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \label{sec:utility}
 本節的加噪使用公開種子的 Gaussian 雜訊，沒有經過 Halo2 電路驗證，驗證者視角的隱私預算為 $\eps=\infty$（第~\ref{sec:gap} 節）；結果只說明固定裁剪與加噪參數在不同資料上的效用代價，不能用來評估 Halo2 機制的效用。
 
-表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。未達門檻的 Banknote 與 Blood Transfusion 另做參數掃描：雜訊倍率 0.04 並增加輪數（Banknote 10 輪、Blood Transfusion 15 輪）時，保留率分別達 0.9970 與 0.9882，顯示結果對參數敏感；Heart Disease 的保留率為 0.8309，未另行調參。Titanic 已移除事件後才記錄、會洩漏存活標籤的救生艇編號（boat）與遺體編號（body）兩個欄位。多類別 Iris、Wine、Digits 的保留率分別為 1.0000、1.0095、0.9846。
+表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。未達門檻的 Banknote 與 Blood Transfusion 另做參數掃描：雜訊倍率 0.04 並增加輪數（Banknote 10 輪、Blood Transfusion 15 輪）時，保留率分別達 0.9970 與 0.9882，顯示結果對參數敏感；Heart Disease 的保留率為 0.8309，未另行調參。Titanic 已移除事件後才記錄的救生艇編號（boat）與遺體編號（body）兩個欄位，以避免標籤洩漏。多類別 Iris、Wine、Digits 的保留率分別為 1.0000、1.0095、0.9846。
 
 \begin{table}[H]
 \centering\small
@@ -611,7 +611,7 @@ Titanic（已去除 boat／body） & 1,309 & 0.7557 & 0.7392 & 0.9781 & 是 \\
 \end{tabular}
 \end{table}
 
-在 Forest CoverType 上（3 輪或 5 輪、3 至 5 組種子），完整 464,809 筆訓練集的保留率為 0.8846，其中僅裁剪的保留率為 0.9733，其餘落差來自加噪。固定 100,000 筆、比較 $K\in\{3,10\}$ 與 IID／Dirichlet $\alpha=0.5/0.1$ 切分時，保留率介於 0.7624（$K=3$、$\alpha=0.1$）與 0.9620（$K=10$、IID）之間，6 種設定中有 4 種低於 90\%。固定的裁剪與雜訊參數因此不具跨資料集與跨切分的效用穩健性。
+在 Forest CoverType 上，樣本量實驗（5 輪、3 組種子）中完整 464,809 筆訓練集的保留率為 0.8846，其中僅裁剪的保留率為 0.9733，其餘落差來自加噪。切分實驗（3 輪、5 組種子）固定 100,000 筆、比較 $K\in\{3,10\}$ 與 IID／Dirichlet $\alpha=0.5/0.1$ 切分，保留率介於 0.7624（$K=3$、$\alpha=0.1$）與 0.9620（$K=10$、IID）之間，6 種設定中有 4 種低於 90\%；其中 $K=10$ IID 的 FL 準確率在第 3 輪仍在上升、尚未收斂，因此其較高的保留率不代表 DP 在較多客戶端下更穩健。固定的裁剪與雜訊參數因此不具跨資料集與跨切分的效用穩健性。
 
 \subsection{證明成本隨維度的變化}
 \label{sec:cost}
