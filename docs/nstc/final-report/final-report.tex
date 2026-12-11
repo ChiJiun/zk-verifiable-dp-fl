@@ -453,7 +453,7 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
   \item \textbf{裁剪與雜訊參數}：$C=1.0$ 與雜訊倍率 0.08 皆為事先固定的系統預設值，並非由隱私會計推得\footnote{\path{experiments/privacy_utility_sweep/run_epsilon_sweep.py}}；參數敏感的資料集另做掃描，但不以調參結果取代預設結果。在秘密 Gaussian 假設、10 輪、客戶端層級替換相鄰的條件下，雜訊倍率 0.08 對應的條件式 $\eps$ 為 3,504.36（Iris／Wine／Digits 的 10 輪設定，見第~\ref{sec:gap} 節；5 輪設定為 1,830.75），因此 0.08 為效用導向的系統設定。穩健聚合的雜訊倍率 0.03 與壓力測試的二項式雜訊同樣事先固定。
   \item \textbf{$s=10{,}000$}：EZKL 約束線的參數掃描測試 $s\in\{100,1{,}000,10{,}000\}$，推薦 profile 採量化超額最小的 $s=10{,}000$；容差 4,201 ppm 的理由見第~\ref{sec:canonical} 節。
   \item \textbf{$k=16$ 與 $d=4$}：電路的固定常數\footnote{\path{experiments/halo2_verifiable_randomness/src/main.rs}}；表~\ref{tab:accountant} 顯示 $k$ 加大可降低 $\eps$，但電路位元與約束隨之增加。
-  \item \textbf{資料集}：Adult 為常用的表格二元分類基準，作為主要基準資料集；12 個二元資料集中，Heart Disease 以外的 11 個（10 個取自 OpenML，Breast Cancer 取自 scikit-learn）為事先固定，Heart Disease 則為涵蓋原提案列出的資料集而納入\footnote{\path{experiments/binary_dataset_repeatability/README.md}}。
+  \item \textbf{資料集}：Adult 為常用的表格二元分類基準，用於建立 FedAvg、量化與證明閘流程（準確率限制見第~\ref{sec:res-baseline} 節）；12 個二元資料集中，Heart Disease 以外的 11 個（10 個取自 OpenML，Breast Cancer 取自 scikit-learn）為事先固定，Heart Disease 則為涵蓋原提案列出的資料集而納入\footnote{\path{experiments/binary_dataset_repeatability/README.md}}。
   \item \textbf{Dirichlet $\alpha=0.5/0.1$ 與 20\% 攻擊者}：事先固定。攻擊者為 $K=10$ 中資料量最多的 2 個客戶端；穩健聚合的截尾數等於攻擊者數（每側 2 個），即假設惡意比例不超過截尾比例\footnote{\path{experiments/robust_aggregation/run_robust_aggregation.py}}。
 \end{itemize}
 
@@ -795,7 +795,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 後續工作優先補足四項：
 \begin{enumerate}
   \item \textbf{協定安全：}完成完整協定互動紀錄的計算型 DP 證明，形式化分析承諾隱藏性、Poseidon 的偽隨機性、零知識性、適應性組合、選擇性中止與勾結，並在 Halo2 多輪實驗中混入不合格提交，檢驗拒絕後的聚合與隱私會計。
-  \item \textbf{效用與隱私：}在真實客戶端資料上，以相同隱私預算比較一般 DP-FedAvg、以安全聚合對照伺服器可見的資訊，並納入 $\eps\in\{1,4,8\}$ 等較小預算；另行設計高維電路與對應會計，並以不同量化單位與 $k$ 重新進行離散機制會計，建立量化尺度對 $(\eps,\delta)$ 的靈敏度曲線。
+  \item \textbf{效用與隱私：}在真實客戶端資料上，以相同隱私預算比較一般 DP-FedAvg、以安全聚合對照伺服器可見的資訊，並納入 $\eps\in\{1,4,8\}$ 等較小預算；修正 Adult 前處理後重跑基準、量化約束與單輪證明閘，並重新確認容差；另行設計高維電路與對應會計，並以不同量化單位與 $k$ 重新進行離散機制會計，建立量化尺度對 $(\eps,\delta)$ 的靈敏度曲線。
   \item \textbf{訓練正確性與模型規模：}研究本地訓練的來源證明，以處理合法範圍內的投毒；並在提案中的 MLP 與 MNIST CNN 上評估效用與證明成本。
   \item \textbf{執行成本：}在 ARM 裝置實測生成證明的時間與記憶體，驗證平行證明與金鑰重用的效益。
 \end{enumerate}
