@@ -134,7 +134,7 @@
 
 在合成資料的多輪實驗中，Halo2 原型產生並重驗了 150 份逐更新證明，拒絕了全部 1,050 次負面探測。對應的 4 維理想離散雜訊機制，在 10 輪、替換一個客戶端的資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$。此上界適用於理想機制，延伸至完整協定的隱私證明列為後續工作。
 
-另以 EZKL 實作只驗證約束的對照實驗（下稱 EZKL 約束線），量測到最高 1,991 維更新的證明成本，驗證時間與證明大小幾乎不隨維度增加。EZKL 約束線與不附證明的加噪基準使用公開種子，驗證者可扣除雜訊（$\eps=\infty$），顯示雜訊必須在證明內以秘密隨機性生成。證明不涵蓋本地訓練，合法裁剪範圍內的投毒更新仍可通過，本研究另以穩健聚合評估部分緩解。
+另以 EZKL 實作只驗證約束的對照實驗（下稱 EZKL 約束線），量測到最高 1,991 維更新的證明成本，驗證時間與證明大小幾乎不隨維度增加。EZKL 約束線與不附證明的加噪基準使用公開種子，驗證者可扣除雜訊（$\eps=\infty$），顯示雜訊必須在證明內以秘密隨機性生成。證明不涵蓋本地訓練，合法裁剪範圍內的投毒更新仍可通過，本研究另評估穩健聚合的部分緩解效果。
 
 \noindent\textbf{關鍵詞：}聯邦學習、差分隱私、零知識證明、ZKML、Halo2、EZKL、可驗證隨機性、證明閘聚合
 
@@ -145,7 +145,7 @@ Federated learning (FL) trains a model without centralizing raw data. Clients ca
 
 In a synthetic multi-round experiment, the Halo2 prototype generated and reverified 150 per-update proofs and rejected all 1,050 negative probes. For the corresponding ideal four-dimensional discrete-noise mechanism, replacing one client's dataset over ten rounds gives an accounted upper bound of $\eps\le 28.84$ at $\delta=10^{-5}$. The bound applies to the ideal mechanism; extending it to the full protocol is left for future work.
 
-A constraint-only EZKL pipeline measured proof costs up to 1,991 dimensions, with verification time and proof size nearly constant across dimensions. Because this pipeline and the noisy baseline use public seeds, the verifier can subtract the noise ($\eps=\infty$), which shows that the noise must be generated from secret randomness inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
+Using a constraint-only EZKL pipeline, we measured proof costs up to 1,991 dimensions, with verification time and proof size nearly constant across dimensions. Because this pipeline and the noisy baseline use public seeds, the verifier can subtract the noise ($\eps=\infty$), which shows that the noise must be generated from secret randomness inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
 
 \noindent\textbf{Keywords:} federated learning, differential privacy, zero-knowledge proofs, ZKML, Halo2, EZKL, verifiable randomness, proof-gated aggregation
 
@@ -194,7 +194,7 @@ A constraint-only EZKL pipeline measured proof costs up to 1,991 dimensions, wit
 \subsection{差分隱私的審計難題與可驗證差分隱私}
 差分隱私的保證不來自輸出本身，而建立在「機制確實被正確執行」的前提上。以成員推論為基礎的事後審計原本需要大量重複訓練；Nasr 等人~\cite{nasr2023tight} 的主要貢獻之一是把緊緻（tight）審計所需的訓練次數降到兩次（白箱設定：審計者可觀察每步 DP-SGD 更新並插入梯度金絲雀；DP-SGD 指差分隱私隨機梯度下降）。但即使成本已大幅下降，審計得到的仍是對隱私損失的統計估計（下界），而不是對某一次執行是否正確加噪的確定性判斷，也無法在單輪、單一客戶端的粒度上做出接受／拒絕決策。安全聚合~\cite{bonawitz2017secagg} 能避免伺服器看到個別更新，但同樣不能保證客戶端確實加噪。
 
-可驗證差分隱私（Verifiable DP, VDP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地模型與洗牌（shuffle）模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於簡潔非互動零知識論證（zk-SNARK）的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義客戶端—伺服器—驗證者設定下的可驗證分散式差分隱私（verifiable distributed DP, VDDP）；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是以密碼學證明取代對執行者的信任與事後統計估計。表~\ref{tab:relwork} 整理這些工作與本研究的差異。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的雜訊隨機性（承諾的私有隨機數，搭配聯合擲幣、驗證者提供的公開隨機數或多方承諾隨機數的合成）。此外，Biswas 與 Cormode 以客戶端子證明限制輸入值域，Bontekoe 等人以簽章驗證輸入真實性。本研究沿用這類證明內秘密隨機性的作法。這些工作處理的是單次統計查詢或本地 DP 資料收集，沒有一項處理多輪聯邦學習的模型更新聚合；Ahmed 等人~\cite{ahmed2025zkai} 處理多輪聯邦學習，但未說明 DP 雜訊與裁剪是否在證明內受約束（第~\ref{sec:zkfl} 節）。本研究以 Halo2 實作的主系統（下稱 Halo2 線，第~\ref{sec:halo2} 節）將這類秘密雜訊證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，實驗範圍限於合成 4 維資料。上述比較僅涵蓋表~\ref{tab:relwork} 所列文獻。
+可驗證差分隱私（Verifiable DP, VDP）因此成為新的研究方向：Biswas 與 Cormode~\cite{biswas2022verifiable} 以互動式證明驗證 DP 計數；Bontekoe 等人~\cite{bontekoe2025verifiable} 在本地模型與洗牌（shuffle）模型中結合輸入真實性；Wei 等人~\cite{wei2025verifiable} 提出基於簡潔非互動零知識論證（zk-SNARK）的可驗證拉普拉斯機制；Sun 與 He~\cite{sun2025vddp} 定義客戶端—伺服器—驗證者設定下的可驗證分散式差分隱私（verifiable distributed DP, VDDP）；Kwon 與 Fan~\cite{kwon2025verifying} 驗證中位數估計的指數機制。這些工作的共同精神是以密碼學證明取代對執行者的信任與事後統計估計。表~\ref{tab:relwork} 整理這些工作與本研究的差異。Biswas 與 Cormode、Bontekoe 等人、Sun 與 He、Kwon 與 Fan 都已在證明內處理對驗證者保密的雜訊隨機性（承諾的私有隨機數，搭配聯合擲幣、驗證者提供的公開隨機數或多方承諾隨機數的合成）。此外，Biswas 與 Cormode 以客戶端子證明限制輸入值域，Bontekoe 等人以簽章驗證輸入真實性。本研究沿用這類證明內秘密隨機性的作法。這些工作處理的是單次統計查詢或本地 DP 資料收集，沒有一項處理多輪聯邦學習的模型更新聚合；Ahmed 等人~\cite{ahmed2025zkai} 處理多輪聯邦學習，但未說明 DP 雜訊與裁剪是否在證明內受約束（第~\ref{sec:zkfl} 節）。本研究的 Halo2 線（第~\ref{sec:halo2} 節）將這類秘密雜訊證明與更新裁剪上界、情境綁定結合，用於逐輪、逐客戶端的聯邦更新審計，實驗範圍限於合成 4 維資料。上述比較僅涵蓋表~\ref{tab:relwork} 所列文獻。
 
 \begin{table}[htbp]
 \centering\small
@@ -364,7 +364,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
   \item 雜訊為 $k=16$ 的中心化二項式分布 $Z_i=\mathrm{Binomial}(2k,\tfrac12)-k$，即 16 個正位元減 16 個負位元；
   \item $\qclip[i]\in\{-1,0,1\}$、平方範數 $\le C_q^2=4$，且 $\qnoisy=\qclip+\qnoise$。
 \end{enumerate}
-第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能建立精確的隱私會計。
+第 5 項不可省略：若只填入「看似正確」的低位元見證而不約束它確實對應該域元素，證明者可自選取樣位元，零雜訊偽造仍能成立。ticket 與單次挑戰屬於伺服器端狀態，電路證明的是公開情境與承諾的一致性。本研究選擇離散二項式而非提案中的拉普拉斯機制，理由是：二項式可在有限域內由位元精確取樣，不需超越函數的查找表近似，並能依有限支撐的機率質量函數進行隱私會計。
 
 \subsection{隱私會計方法}
 \label{sec:privacy-method}
@@ -575,7 +575,7 @@ Halo2 實作通過 8 項電路與聯邦流程測試，包括拒絕更換輪次�
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.98\linewidth]{multiround_halo2.png}
-\caption{4 參數原型：含實際證明的訓練曲線、各種子的證明／驗證成本，以及 7 種負面探測的拒絕次數。負面探測由上而下為重播、客戶端交換、輪次交換、模型交換、加噪更新篡改、損毀證明與失敗後重試。}
+\caption{4 參數原型：含實際證明的訓練曲線、各種子的證明／驗證成本，以及 7 種負面探測的拒絕次數。負面探測由上而下為重播、客戶端替換、輪次替換、模型替換、含噪更新篡改、證明位元組損壞與失敗後重試。}
 \label{fig:multiround}
 \end{figure}
 
@@ -740,7 +740,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth]{zk_cost_scaling.png}
-\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為標準差；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一欄另含證明與審計中繼資料。}
+\caption{15／42／650 維更新的 EZKL 證明時間、峰值 RSS 與應用層通訊負載。誤差線為標準差，峰值 RSS 的縱軸未從 0 起；通訊負載中，Update only 為客戶端編號與 $\qnoisy$，另一欄另含證明與審計中繼資料。}
 \label{fig:cost}
 \end{figure}
 
@@ -751,7 +751,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 以 385 維單一證明平均外推，$K=50$、$R=20$ 的 1,000 次更新若全部循序證明約需 530 秒（約 8.8 分鐘）、證明總大小約 11.70 MiB，而訓練本身只需約 27 秒；證明將是每輪流程的主要成本，後續需金鑰重用、平行證明、部分參與或證明聚合。此為外推值，並未實際執行 1,000 份證明。
 
 \subsection{可重現性與統計證據強度}
-可重現性檢查直接讀取大型資料、非同質與威脅矩陣的原始 CSV：27/27、90/90、48/48 軌跡與 1,440/1,440 決策完整、紀錄的識別欄位無重複、配對完整；並以程式碼確認先切分訓練／測試集，標準化只在訓練集上擬合。33 組配對準確率比較均報告配對差、95\% CI、Cohen $d_z$、精確置換檢定 $p$ 值與 Holm 校正：3 組種子的最小可能 $p$ 為 0.25、5 組種子為 0.0625，Holm 校正後 $p<0.05$ 的比較為 0 組。因此除穩健聚合外，本研究的準確率結果屬描述性的效果量、方向與可行性證據。後續主要比較將比照穩健聚合，預先固定至少 10 組種子：10 組種子的精確符號翻轉檢定最小可能 $p$ 為 $2/2^{10}\approx0.001953$；比較數多時 Holm 門檻更嚴，種子數應依預先固定的比較數決定。核心程式、原始與摘要 CSV 的 SHA-256 雜湊值、精確套件版本、硬體規格紀錄、Rust 相依套件鎖定檔（lockfile）、Dockerfile 與跨作業系統的持續整合測試設定均保存於本計畫的程式庫。
+可重現性檢查直接讀取大型資料、非同質與威脅矩陣的原始 CSV：27/27、90/90、48/48 軌跡與 1,440/1,440 決策完整、紀錄的識別欄位無重複、配對完整；並以程式碼確認先切分訓練／測試集，標準化只在訓練集上擬合。33 組配對準確率比較均報告配對差、95\% CI、Cohen $d_z$、精確置換檢定 $p$ 值與 Holm 校正：3 組種子的最小可能 $p$ 為 0.25、5 組種子為 0.0625，Holm 校正後 $p<0.05$ 的比較為 0 組。因此除穩健聚合外，本研究的準確率結果屬描述性的效果量、方向與可行性證據。後續主要比較將比照穩健聚合，預先固定至少 10 組種子：10 組種子的精確符號翻轉檢定最小可能 $p$ 為 $2/2^{10}\approx0.001953$；比較數多時 Holm 門檻更嚴，種子數應依預先固定的比較數決定。核心程式、原始與摘要 CSV 的 SHA-256 雜湊值、精確套件版本、硬體規格紀錄、Rust 相依套件鎖定檔（lockfile）、Dockerfile 與跨作業系統的持續整合測試設定均保存於本計畫的程式碼儲存庫。
 
 \subsection{綜合討論}
 綜合以上結果：(1) 4 維 Halo2 原型以實際證明與 ticket 狀態逐筆核驗更新，把裁剪、秘密雜訊與加性關係綁在同一份證明中，理想機制的會計值為 $\eps\le28.84$；(2) EZKL 約束線顯示量化見證需採 canonical 規則與容差，約束證明在 15 至 1,991 維間均在 2 秒內、驗證時間幾乎不變，但不驗證雜訊生成，因此不提供有限 $\eps$；(3) 跨資料集結果（公開種子 Gaussian 雜訊，非 Halo2 機制）顯示固定加噪參數的效用隨資料集與切分而異，Heart Disease 與 Dirichlet 0.1 等設定需另行調參。
@@ -771,7 +771,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
   \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例沒有一個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。Adult 推論模型在定點尺度 $8/12/16$ 下準確率皆約 0.841。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
   \item \textbf{證明效能與實用性邊界：部分完成。}已在 x86 CPU 上完成量測，單份證明可行，多輪累積成本是瓶頸。Halo2 4 維單份證明約 1.85 秒、3,840 位元組；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與證明大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。$K=50$、$R=20$ 若全部循序證明，外推約需 530 秒（約 8.8 分鐘），證明將是每輪流程的主要成本。未完成：原提案的 ARM 邊緣裝置量測。
 \end{enumerate}
-實際控制聚合的證據來自 Adult 單輪證明閘（接受 2 個、拒絕 1 個更新）與 Halo2 多輪實驗的重播拒絕（使用實際 ticket 狀態）；多輪威脅矩陣與穩健聚合的閘決策為政策模擬。
+實際控制聚合的證據來自 Adult 單輪證明閘（接受 2 個、拒絕 1 個更新）與 Halo2 多輪實驗的重播拒絕（使用實際 ticket 狀態；其餘 6 種探測在 ticket 的隔離副本上執行）；多輪威脅矩陣與穩健聚合的閘決策為政策模擬。
 
 效用方面（公開種子 Gaussian 雜訊，非 Halo2 機制），12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率，但 Banknote、Blood Transfusion、Heart Disease 三個二元資料集，以及 CoverType 的完整訓練集、$K=3$ IID 與多數非同質切分在固定參數下未達門檻；Banknote 與 Blood Transfusion 調整輪數與雜訊倍率後，保留率可達 0.9970 與 0.9882。
 
@@ -784,7 +784,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \label{sec:limits}
 後續工作優先補足四項：
 \begin{enumerate}
-  \item \textbf{協定安全：}形式化分析承諾隱藏性、零知識性、適應性組合、選擇性中止與勾結，並在多輪實驗同時加入合格及不合格提交。
+  \item \textbf{協定安全：}完成完整協定互動紀錄的計算型 DP 證明，形式化分析承諾隱藏性、Poseidon 的偽隨機性、零知識性、適應性組合、選擇性中止與勾結，並在多輪實驗同時加入合格及不合格提交。
   \item \textbf{效用與隱私：}在真實客戶端資料上，以相同隱私預算比較一般 DP-FedAvg，並以安全聚合對照伺服器可見的資訊，並納入 $\eps\in\{1,4,8\}$ 等較小預算；另行設計高維電路與對應會計，並以不同量化單位與 $k$ 重新進行離散機制會計，建立量化尺度對 $(\eps,\delta)$ 的靈敏度曲線。
   \item \textbf{訓練正確性與模型規模：}研究本地訓練的來源證明，以處理合法範圍內的投毒；並在提案中的 MLP 與 MNIST CNN 上評估效用與證明成本。
   \item \textbf{執行成本：}在 ARM 裝置實測生成證明的時間與記憶體，驗證平行證明與金鑰重用的效益。
