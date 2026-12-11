@@ -136,7 +136,7 @@
 \addcontentsline{toc}{section}{中文摘要}
 聯邦學習（federated learning, FL）讓多個客戶端在不集中原始資料的情況下共同訓練模型。客戶端可透過裁剪與加噪限制更新洩漏的資訊，但伺服器通常無法核驗這些步驟。本研究實作以零知識證明審計客戶端更新的原型：伺服器檢查證明、更新情境及是否為重播提交後，才決定是否聚合。研究問題是能否在隱藏客戶端秘密隨機性的同時，驗證更新符合指定的裁剪與離散雜訊規則。
 
-在合成資料的多輪實驗中，Halo2 原型產生並重驗了 150 份逐更新證明，拒絕了全部 1,050 次負面探測。對應的 4 維理想離散雜訊機制，在 10 輪、替換一個客戶端的資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$。此數值偏大，代表隱私保護有限，且只適用於理想機制；延伸至完整協定的隱私證明列為後續工作。
+在合成資料的多輪實驗中，Halo2 原型產生並重驗了 150 份逐更新證明，拒絕了全部 1,050 次負面探測。對應的 4 維理想離散雜訊機制，在 10 輪、替換一個客戶端的資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$。此數值偏大，代表隱私保護有限，且只適用於非適應性組合下的理想機制；延伸至完整協定的隱私證明列為後續工作。
 
 另以 EZKL 實作只驗證約束的對照實驗（下稱 EZKL 約束線）。直接量化浮點條件會誤拒誠實更新，改用 canonical 整數見證並設定容差後，可正確接受誠實案例並拒絕篡改案例；在最高 1,991 維的更新上，驗證時間與證明大小幾乎不隨維度增加。EZKL 約束線與不附證明的加噪基準使用公開種子，驗證者可扣除雜訊（$\eps=\infty$），因此雜訊須以驗證者不知道的秘密隨機性生成，並在證明內驗證其生成過程。證明不涵蓋本地訓練，合法裁剪範圍內的投毒更新仍可通過，本研究另評估穩健聚合的部分緩解效果。
 
@@ -147,7 +147,7 @@
 \addcontentsline{toc}{section}{Abstract}
 Federated learning (FL) trains a model without centralizing raw data. Clients can clip and noise their updates to limit information leakage, but a server usually cannot verify these steps. This project implements a zero-knowledge audit prototype: the server checks a proof, update context, and replay state before aggregation. We ask whether an update can be verified against a fixed clipping and discrete-noise rule while keeping the client's randomness secret.
 
-In a synthetic multi-round experiment, the Halo2 prototype generated and reverified 150 per-update proofs and rejected all 1,050 negative probes. For the corresponding ideal four-dimensional discrete-noise mechanism, replacing one client's dataset over ten rounds gives an accounted upper bound of $\eps\le 28.84$ at $\delta=10^{-5}$. The bound is large and applies only to the ideal mechanism; extending it to the full protocol is left for future work.
+In a synthetic multi-round experiment, the Halo2 prototype generated and reverified 150 per-update proofs and rejected all 1,050 negative probes. For the corresponding ideal four-dimensional discrete-noise mechanism, replacing one client's dataset over ten rounds gives an accounted upper bound of $\eps\le 28.84$ at $\delta=10^{-5}$. The bound is large and applies only to the ideal mechanism under non-adaptive composition; extending it to the full protocol is left for future work.
 
 Using a constraint-only EZKL pipeline, we found that directly quantizing floating-point conditions rejects honest updates, whereas canonical integer witnesses with a fixed tolerance accept honest cases and reject tampered ones; up to 1,991 dimensions, verification time and proof size stay nearly constant. Because this pipeline and a noisy DP-FedAvg baseline without proofs use public seeds, the verifier can subtract the noise ($\eps=\infty$), so the noise must come from randomness unknown to the verifier, and its generation must be verified inside the proof. The proofs do not cover local training, so poisoned updates within the clipping bound still pass; robust aggregation is evaluated as a partial mitigation.
 
@@ -168,8 +168,8 @@ Using a constraint-only EZKL pipeline, we found that directly quantizing floatin
 本研究的主要貢獻如下：
 \begin{enumerate}
   \item \textbf{情境綁定秘密雜訊的逐更新證明閘。}以 Halo2 電路同時證明裁剪上界、由註冊秘密與本輪情境產生的離散雜訊，以及加性關係，伺服器驗證後才聚合。在 3 客戶端 × 10 輪 × 5 組種子的合成實驗中，150/150 份證明通過並經獨立程序重驗，1,050/1,050 次負面探測（重播、情境替換與篡改等）被拒絕（第~\ref{sec:res-halo2} 節）。
-  \item \textbf{理想離散機制的隱私會計。}以隱私損失分布（privacy loss distribution, PLD）方法（隱私損失向上取整至格點，結果為保守上界）計算中心化二項式（centered binomial）離散雜訊的隱私預算：4 維、10 輪、$\delta=10^{-5}$ 時 $\eps\le28.84$；此數值偏大，且只適用於理想機制（第~\ref{sec:privacy} 節）。
-  \item \textbf{量化見證設計與約束驗證的適用範圍。}見證（witness）是證明者交給電路、不公開的輸入值。直接量化浮點條件時，9 個誠實案例沒有一個精確滿足加性關係；採用 canonical 整數見證（先分別量化裁剪更新與雜訊，再以兩者之和定義含噪更新）並設定容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕。作為對照的 EZKL 約束線只驗證約束，雜訊不在證明內產生且種子公開，因此驗證者視角的隱私預算為 $\eps=\infty$；以零裁剪向量加每座標 $\pm10^6$ 雜訊的提交也能通過（第~\ref{sec:res-constraint}、\ref{sec:gap} 節）。
+  \item \textbf{理想離散機制的隱私會計。}以隱私損失分布（privacy loss distribution, PLD）方法（隱私損失向上取整至格點，結果為保守上界）計算中心化二項式（centered binomial）離散雜訊的隱私預算：4 維、10 輪、$\delta=10^{-5}$ 時 $\eps\le28.84$；此數值偏大，且只適用於非適應性組合下的理想機制（第~\ref{sec:privacy} 節）。
+  \item \textbf{量化見證設計與約束驗證的適用範圍。}見證（witness）是證明者交給電路、不公開的輸入值。直接量化浮點條件時，9 個誠實案例中只有 1 個精確滿足加性關係；採用 canonical 整數見證（先分別量化裁剪更新與雜訊，再以兩者之和定義含噪更新）並設定容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕。作為對照的 EZKL 約束線只驗證約束，雜訊不在證明內產生且種子公開，因此驗證者視角的隱私預算為 $\eps=\infty$；以零裁剪向量加每座標 $\pm10^6$ 雜訊的提交也能通過（第~\ref{sec:res-constraint}、\ref{sec:gap} 節）。
 \end{enumerate}
 
 第 2 章說明研究問題，第 3 章回顧相關研究，第 4 章說明協定與電路；第 5 章先以 EZKL 約束線呈現只驗證約束的缺口，接著評估 Halo2 原型的證明、多輪行為與隱私，再討論投毒邊界、效用與證明成本；第 6 章總結並說明後續工作。
@@ -324,14 +324,14 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \sum_i \qclip[i]^2 \le (Cs)^2+\lambda,\qquad \qnoisy[i]=\qclip[i]+\qnoise[i]\ \ \forall i,
 \label{eq:constraints}
 \end{equation}
-其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差依本報告的 9 個誠實案例決定，取自誠實案例最大超額 4,200 ppm 與篡改案例最小超額 73,300 ppm 之間的安全區間。
+其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差為先前參數掃描選定、寫入伺服器端的固定常數，等於允許平方範數超出上界約 0.42\%。
 
 \textbf{ppm 的換算。}超額以裁剪上界的百萬分之一表示，容差再由 ppm 換回絕對整數：
 \begin{equation}
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。誠實案例的最大超額 4,200 ppm 出現在 $s=100$；$s=10{,}000$ 的最大超額為 109.41 ppm；推薦 profile 仍採 4,201 ppm，因為同一個 ppm 規則在三種尺度的評估中都能區分誠實與篡改案例，且此值仍遠低於裁剪篡改案例的最小超額 73,300 ppm。\footnote{容差的選擇區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。在本報告的 9 個誠實案例中，最大超額為 592 ppm（出現在 $s=1{,}000$；$s=10{,}000$ 為 76.37 ppm），裁剪篡改案例的最小超額為 59,800 ppm，4,201 ppm 落在兩者之間。\footnote{安全區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗線的量化尺度不同。}兩條實驗線與不同維度的成本實驗使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -374,14 +374,14 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 \end{equation}
 其中 $p$ 為中心化二項式機率質量函數。有限支撐使得 $p(z)>0$ 而 $p(z-s)=0$ 的項產生不可避免的 $\delta$ 下限。會計器依 Koskela 等人~\cite{koskela2021tight} 的 PLD 方法：把有限隱私損失向上取整到格點、以 FFT 做 $d\times R=4\times10=40$ 次卷積、把支撐不匹配的質量計入無限損失，並加入數值誤差保護與域低位元取樣的統計距離上界。
 
-實際電路以帶金鑰的 Poseidon 取代理想均勻位元；上述會計僅適用於理想機制，不涵蓋增刪（add/remove）相鄰、選擇性中止與樣本層級（record-level）DP-SGD；高維模型的適用條件見第~\ref{sec:privacy} 節。
+會計把 40 次組合視為非適應性組合；多輪訓練中各輪更新依前一輪模型而定，適應性組合需另以支配對（dominating pair）論證處理（第~\ref{sec:limits} 節）。實際電路以帶金鑰的 Poseidon 取代理想均勻位元；上述會計僅適用於理想機制，不涵蓋增刪（add/remove）相鄰、選擇性中止與樣本層級（record-level）DP-SGD；高維模型的適用條件見第~\ref{sec:privacy} 節。
 
 \subsection{證明閘聚合與穩健聚合}
 兩條實驗線的證明閘檢查項目不同。Halo2 線的伺服器只在證明驗證（裁剪與加性關係由電路約束）、情境與 ticket 檢查同時通過時接受更新，下一輪的模型摘要再綁入情境。EZKL 約束線的單輪證明閘檢查證明、裁剪平方和、關係殘差，以及提交向量與證明中的 $\qnoisy$ 一致，不含情境與重播檢查（第~\ref{sec:gap} 節說明此差異的後果）。被接受的更新經平均後更新全域模型（Halo2 多輪、單輪證明閘與穩健聚合的均值為均勻平均，其餘實驗依樣本數加權）。針對合法範圍內的投毒，另比較均值、座標中位數與每側 20\% 截尾平均~\cite{yin2018byzantine}。
 
 \subsection{實驗設定與評估流程}
 \label{sec:setup}
-表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（$K=3$、5 輪、本地訓練 1 個 epoch、$C=1.0$、雜訊倍率 0.08）\footnote{Adult 沿用的前處理程式未正確處理標籤與缺值，因此本報告不報告 Adult 的模型準確率。這兩組實驗把訓練所得的更新當作量化與證明的測試向量；所檢查的算術關係不依賴標籤是否正確，但第~\ref{sec:res-constraint} 節的超額 ppm 與案例數是這組更新的實測值。}；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
+表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（$K=3$、5 輪、本地訓練 1 個 epoch、$C=1.0$、雜訊倍率 0.08）；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
 
 \begin{table}[H]
 \centering\small
@@ -391,7 +391,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 \toprule
 資料集 & 規模／模型 & 用途 \\
 \midrule
-UCI Adult Income & 48,842 筆；線性 10 參數（9 特徵） & 產生 EZKL 約束檢查與單輪證明閘所用的更新向量 \\
+UCI Adult Income & 45,222 筆（移除缺值後）；線性 10 參數（9 特徵） & 產生 EZKL 約束檢查與單輪證明閘所用的更新向量 \\
 12 個二元表格資料集（含 UCI Heart Disease） & 303--4,601 筆、線性 & 準確率保留率重複實驗（3 組種子） \\
 Iris／Wine／Digits & 15／42／650 參數 & 多類別保留率；完整更新向量 EZKL 成本（3 組種子） \\
 Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗另含 MLP-32 參數數量 1,991（合成更新） & 大型資料規模變化、$K\in\{3,10\}$ 非同質、穩健聚合、385--1,991 維 EZKL 成本（合成更新） \\
@@ -440,7 +440,7 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 \textbf{參數選擇理由。}除另註者外，下列設定均為事先固定：
 \begin{itemize}
   \item \textbf{裁剪與雜訊參數}：$C=1.0$ 與雜訊倍率 0.08 皆為事先固定的系統預設值，並非由隱私會計推得\footnote{\path{experiments/privacy_utility_sweep/run_epsilon_sweep.py}}；參數敏感的資料集另做掃描，但不以調參結果取代預設結果。在秘密 Gaussian 假設、10 輪、客戶端層級替換相鄰的條件下，雜訊倍率 0.08 對應的條件式 $\eps$ 為 3,504.36（Iris／Wine／Digits 的 10 輪設定，見第~\ref{sec:gap} 節；5 輪設定為 1,830.75），因此 0.08 為效用導向的系統設定。穩健聚合的雜訊倍率 0.03 同樣事先固定。
-  \item \textbf{$s=10{,}000$}：EZKL 約束線的參數掃描測試 $s\in\{100,1{,}000,10{,}000\}$，推薦 profile 採量化超額最小的 $s=10{,}000$；容差 4,201 ppm 的理由見第~\ref{sec:canonical} 節。
+  \item \textbf{$s=10{,}000$}：EZKL 約束線的參數掃描測試 $s\in\{100,1{,}000,10{,}000\}$，推薦 profile 採三者中量化解析度最高的 $s=10{,}000$；容差 4,201 ppm 的理由見第~\ref{sec:canonical} 節。
   \item \textbf{$k=16$ 與 $d=4$}：電路的固定常數\footnote{\path{experiments/halo2_verifiable_randomness/src/main.rs}}；表~\ref{tab:accountant} 顯示 $k$ 加大可降低 $\eps$，但電路位元與約束隨之增加。
   \item \textbf{資料集}：Adult 為常用的表格二元分類基準，用於產生約束檢查與證明閘所需的實際訓練更新；12 個二元資料集中，Heart Disease 以外的 11 個（10 個取自 OpenML，Breast Cancer 取自 scikit-learn）為事先固定，Heart Disease 則為涵蓋原提案列出的資料集而納入\footnote{\path{experiments/binary_dataset_repeatability/README.md}}。
   \item \textbf{Dirichlet $\alpha=0.5/0.1$ 與 20\% 攻擊者}：事先固定。攻擊者為 $K=10$ 中資料量最多的 2 個客戶端；穩健聚合的截尾數等於攻擊者數（每側 2 個），即假設惡意比例不超過截尾比例\footnote{\path{experiments/robust_aggregation/run_robust_aggregation.py}}。
@@ -455,7 +455,7 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 
 \subsection{量化約束、EZKL 證明與證明閘聚合}
 \label{sec:res-constraint}
-在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例（3 個客戶端 × 3 種尺度）僅 5 個符合裁剪上界，沒有一個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 4,200 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}；容差由同一組案例決定，此為樣本內結果）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
+在 100、1,000 與 10,000 三種尺度下，若直接將浮點更新量化，9 個誠實案例（3 個客戶端 × 3 種尺度）有 7 個符合裁剪上界，只有 1 個精確滿足加性關係。最大殘差為 1 個量化單位，裁剪平方和最大超額為 592 ppm。採用 canonical 整數見證時，9 個誠實案例皆滿足加性關係。固定 4,201 ppm 容差的設定接受 9/9 個誠實案例，拒絕 18/18 個篡改案例（表~\ref{tab:constraint}）\footnote{三列分別取自 \path{experiments/quantized_constraint_analysis/}、\path{experiments/canonical_witness/}、\path{experiments/constraint_profile/}。}。
 
 \begin{table}[H]
 \centering\small
@@ -465,8 +465,8 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 \toprule
 設定 & 誠實裁剪通過 & 誠實關係精確 & 篡改拒絕 \\
 \midrule
-直接量化浮點條件 & 5/9 & 0/9 & 9/9 \\
-canonical 整數見證（無容差） & 5/9 & 9/9 & 9/9 \\
+直接量化浮點條件 & 7/9 & 1/9 & 9/9 \\
+canonical 整數見證（無容差） & 7/9 & 9/9 & 9/9 \\
 canonical 整數見證 + 4,201 ppm 容差 & 9/9 & 9/9 & 18/18 \\
 \bottomrule
 \end{tabular}
@@ -558,7 +558,7 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \end{tabular}
 \end{table}
 
-此上界數值偏大，且 $\eps\le28.84$ 只適用於理想取樣器與固定參與排程；延伸至含承諾、挑戰與證明的完整互動紀錄，需另外證明承諾的隱藏性、偽隨機性、零知識模擬與適應性組合（第~\ref{sec:limits} 節）。
+此上界數值偏大，且 $\eps\le28.84$ 只適用於理想取樣器、固定參與排程與非適應性組合；延伸至含承諾、挑戰與證明的完整互動紀錄，需另外證明承諾的隱藏性、偽隨機性、零知識模擬與適應性組合（第~\ref{sec:limits} 節）。
 
 \subsection{邊界：合法範圍內的投毒與穩健聚合}
 \label{sec:threatmatrix}
@@ -615,7 +615,7 @@ Titanic（已去除 boat／body） & 1,309 & 0.7557 & 0.7392 & 0.9781 & 是 \\
 
 \subsection{證明成本隨維度的變化}
 \label{sec:cost}
-表~\ref{tab:cost} 彙整兩組 EZKL 實際證明：Iris／Wine／Digits 的完整 15／42／650 維更新，以及與 CoverType 線性與 MLP 參數數量相同的 385／999／1,991 維合成稀疏更新（非實際訓練所得，見表~\ref{tab:proofcfg}），各以 3 組種子執行，誠實案例全數通過。維度由 15 增至 650 時，證明時間增為 5.86 倍、電路列數由 138 增至 5,851、證明金鑰由 0.89 MB 增至 25.18 MB，而驗證時間與證明大小幾乎不變（表~\ref{tab:cost}；證明時間見圖~\ref{fig:cost}）。在 1,991 維時單一證明平均 1.658 秒（3 組種子最大 1.858 秒）、峰值 RSS 471 MiB。這些數字落在事先設定的成本門檻內（證明 $\le 10$ 秒、RSS $\le 2$ GiB），但成本仍隨維度成長。其中 999 維對應實際用於聯邦訓練的 MLP-16；1,991 維對應 MLP-32 的參數數量，該模型未實際訓練。EZKL 僅證明相同參數數量的更新向量約束，未將前向與反向傳播納入電路。這些高維證明屬於 EZKL 約束線，沒有第~\ref{sec:res-halo2} 節的秘密隨機性，也不繼承第~\ref{sec:privacy} 節的有限 $\eps$。
+表~\ref{tab:cost} 彙整兩組 EZKL 實際證明：Iris／Wine／Digits 的完整 15／42／650 維更新，以及與 CoverType 線性與 MLP 參數數量相同的 385／999／1,991 維合成稀疏更新（非實際訓練所得，見表~\ref{tab:proofcfg}），各以 3 組種子執行，誠實案例全數通過。維度由 15 增至 650 時，證明時間增為 5.86 倍、電路列數由 138 增至 5,851、證明金鑰由 0.89 MB 增至 25.18 MB，而驗證時間（0.033--0.054 秒）與證明大小幾乎不變（表~\ref{tab:cost}；證明時間見圖~\ref{fig:cost}）。在 1,991 維時單一證明平均 1.658 秒（3 組種子最大 1.858 秒）、峰值 RSS 471 MiB。證明成本仍隨維度成長。999／1,991 維分別對應 MLP-16／MLP-32 的參數數量，兩者都是合成稀疏更新。EZKL 僅證明相同參數數量的更新向量約束，未將前向與反向傳播納入電路。這些高維證明屬於 EZKL 約束線，沒有第~\ref{sec:res-halo2} 節的秘密隨機性，也不繼承第~\ref{sec:privacy} 節的有限 $\eps$。
 
 \begin{table}[H]
 \centering\small
@@ -657,20 +657,20 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 
 \subsection{結論}
 \label{sec:conclusion}
-本研究在 4 維聯邦學習原型中，以 Halo2 證明量化更新的裁剪上界、情境綁定的秘密雜訊與加性關係，並由伺服器驗證後才聚合。3 個客戶端 × 10 輪 × 5 組種子的實驗共產生並重驗 150 份證明。對應的理想機制在 10 輪、替換一個客戶端資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$（數值偏大，且只適用於理想機制）。對照實驗顯示，採用公開種子時驗證者可還原未加噪的更新，因此雜訊須以驗證者不知道的秘密隨機性生成，並在證明內驗證其生成過程。證明不涵蓋本地訓練，符合電路規則的投毒更新仍可通過，穩健聚合只能部分緩解。
+本研究在 4 維聯邦學習原型中，以 Halo2 證明量化更新的裁剪上界、情境綁定的秘密雜訊與加性關係，並由伺服器驗證後才聚合。3 個客戶端 × 10 輪 × 5 組種子的實驗共產生並重驗 150 份證明。對應的理想機制在 10 輪、替換一個客戶端資料集且 $\delta=10^{-5}$ 時，隱私會計得到 $\eps\le 28.84$（數值偏大，且只適用於非適應性組合下的理想機制）。對照實驗顯示，採用公開種子時驗證者可還原未加噪的更新，因此雜訊須以驗證者不知道的秘密隨機性生成，並在證明內驗證其生成過程。證明不涵蓋本地訓練，符合電路規則的投毒更新仍可通過，穩健聚合只能部分緩解。
 
 對第~2 章三個研究問題的回答如下：
 \begin{enumerate}
   \item \textbf{雜訊生成過程的算術電路化：完成（限固定 4 維 profile）。}Halo2 電路由設定階段註冊的秘密與本輪情境，經 Poseidon PRG、canonical 位元分解與 $k=16$ 中心化二項式取樣產生雜訊，並與裁剪、加性關係一起證明；150 份逐更新證明決定是否聚合，1,050 次負面探測全數被拒（第~\ref{sec:res-halo2} 節）。在更新相關數值中只公開 $\qnoisy$（另公開情境欄位與承諾），理想機制的會計值為 $\eps\le28.84$（第~\ref{sec:privacy} 節）。對照實驗顯示，若雜訊不在證明內生成（EZKL 約束線與加噪基準），驗證者可扣除雜訊（第~\ref{sec:gap} 節），這正是需要秘密隨機性電路的原因；385 至 1,991 維的更新尚無雜訊生成電路。
-  \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例沒有一個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
+  \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例中只有 1 個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
   \item \textbf{證明效能與實用性邊界：部分完成。}已在 x86 CPU 上完成單份證明的量測。Halo2 4 維單份證明約 1.85 秒、3,840 位元組；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與證明大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。未完成：大規模多輪設定下累積證明成本的實測，以及原提案的 ARM 邊緣裝置量測。
 \end{enumerate}
 實際控制聚合的證據來自 EZKL 單輪證明閘（接受 2 個、拒絕 1 個更新）與 Halo2 多輪實驗（150 份證明決定是否聚合，重播由實際 ticket 狀態拒絕；其餘 6 種探測在 ticket 的隔離副本上執行）。
 
-效用方面（公開種子 Gaussian 雜訊，非 Halo2 機制），12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率；Banknote 與 Blood Transfusion 調整輪數與雜訊倍率後，保留率可達 0.9970 與 0.9882；CoverType 的完整訓練集與多數非同質切分在固定參數下未達 90\%。
+效用方面（公開種子 Gaussian 雜訊，非 Halo2 機制），12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率；Banknote 與 Blood Transfusion 調整輪數與雜訊倍率後，掃描中的最佳設定保留率可達 0.9970 與 0.9882；CoverType 的完整訓練集與多數非同質切分在固定參數下未達 90\%。
 
 \subsection{執行困難與調整}
-直接量化浮點裁剪與加噪時，9 個誠實案例的加性關係皆不成立，因此改採 canonical 整數見證與容差規則。雜訊部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試曾因 JSON 序列化後還原的浮點數值差異，造成模型摘要不符；改以保留浮點數完整位元的序列化格式後，已透過獨立程序重驗模型鏈。
+直接量化浮點裁剪與加噪時，9 個誠實案例中有 8 個的加性關係不成立，因此改採 canonical 整數見證與容差規則。雜訊部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試曾因 JSON 序列化後還原的浮點數值差異，造成模型摘要不符；改以保留浮點數完整位元的序列化格式後，已透過獨立程序重驗模型鏈。
 
 本研究的電路聚焦於更新審計；提案中的本地訓練證明、量化尺度對隱私預算的系統性分析、ARM 量測，以及 Heart Disease 的 MLP 與 MNIST CNN 實驗，列為後續工作（第~\ref{sec:limits} 節）。
 
