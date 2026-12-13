@@ -324,14 +324,14 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \sum_i \qclip[i]^2 \le (Cs)^2+\lambda,\qquad \qnoisy[i]=\qclip[i]+\qnoise[i]\ \ \forall i,
 \label{eq:constraints}
 \end{equation}
-其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差在資料前處理修正前的參數掃描中選定（當時誠實案例最大超額為 4,200 ppm），並固定寫入伺服器端，等於允許平方範數超出上界約 0.42\%。前處理修正後未重新調整此常數，因此第~\ref{sec:res-constraint} 節的結果相當於以新資料檢驗一個事先固定的容差。
+其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差在 Adult 前處理修正前的參數掃描中選定（當時誠實案例最大超額為 4,200 ppm；修正內容為測試檔標籤結尾句點與 ? 缺值的處理，以及改為先切分再擬合類別編碼與標準化），並固定寫入伺服器端，等於允許平方範數超出上界約 0.42\%。前處理修正後未重新調整此常數，第~\ref{sec:res-constraint} 節的結果是以修正後前處理產生的更新向量，檢驗這個事先固定的容差。
 
 \textbf{ppm 的換算。}超額以裁剪上界的百萬分之一表示，容差再由 ppm 換回絕對整數：
 \begin{equation}
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。在本報告的 9 個誠實案例中，最大超額為 592 ppm（出現在 $s=1{,}000$；$s=10{,}000$ 為 76.37 ppm），裁剪篡改案例的最小超額為 59,800 ppm，4,201 ppm 落在兩者之間（依新資料重新掃描的最小可行容差為 593 ppm）。\footnote{安全區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。在本報告的 9 個誠實案例中，最大超額為 592 ppm（出現在 $s=1{,}000$；$s=10{,}000$ 為 76.37 ppm），裁剪篡改案例的最小超額為 59,800 ppm，4,201 ppm 落在兩者之間（依修正後的更新向量重新掃描，最小可行容差為 593 ppm）。\footnote{安全區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗線的量化尺度不同。}兩條實驗線與不同維度的成本實驗使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -381,7 +381,7 @@ EZKL 實驗把式~\eqref{eq:constraints} 編成 ONNX 檢查模型，公開裁剪
 
 \subsection{實驗設定與評估流程}
 \label{sec:setup}
-表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（$K=3$、5 輪、本地訓練 1 個 epoch、$C=1.0$、雜訊倍率 0.08）；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
+表~\ref{tab:datasets} 列出資料集與對應實驗\footnote{各實驗的程式與結果位於 \path{experiments/} 下：Adult 更新來源為 \path{dp_fedavg_baseline}；12 個二元資料集為 \path{binary_dataset_repeatability}；Iris／Wine／Digits 為 \path{multiclass_repeatability}；CoverType 樣本量為 \path{covertype_large_dataset_scaling}；非同質與 $K$ 為 \path{noniid_client_scaling}；穩健聚合為 \path{robust_aggregation}；385／999／1,991 維成本為 \path{production_scaling}；Halo2 多輪為 \path{actual_multiround_halo2}；Adult 約束檢查與證明閘為 \path{ezkl_constraint_integration}、\path{proof_gated_round}；Iris／Wine／Digits 完整更新成本為 \path{zk_cost_scaling}；Halo2 秘密隨機性電路為 \path{halo2_verifiable_randomness}。}。量化約束與單輪證明閘實驗使用 UCI Adult Income~\cite{kohavi1996adult} 上以線性模型訓練得到的更新向量（從初始模型對 3 個客戶端各做 1 個 epoch 本地訓練所得的第 1 輪更新，種子 42；$C=1.0$、雜訊倍率 0.08）；跨資料集重複實驗使用 12 個二元表格資料集（含原提案列出的 UCI Heart Disease Cleveland 子集~\cite{janosi1988heart}，303 筆，二元化為有無心臟病）與 Iris／Wine／Digits。大型與非同質實驗使用 Forest CoverType~\cite{blackard1999covertype}（581,012 筆、54 特徵、7 類），客戶端切分採分層 IID（獨立同分布）或 Dirichlet($\alpha$)~\cite{hsu2019noniid}；MLP-16 與 MLP-32 分別指單一隱藏層含 16 與 32 個神經元的多層感知器（MLP）。Halo2 多輪實驗使用公開合成二元資料（每客戶端 64 筆、測試 512 筆），模型為 3 個特徵加偏置共 4 參數的邏輯斯迴歸；參數數量設計為恰好 4 個，以符合電路事先固定的 4 維 profile。完整超參數見表~\ref{tab:hparams}，證明後端設定見表~\ref{tab:proofcfg}。
 
 \begin{table}[H]
 \centering\small
@@ -410,7 +410,7 @@ Forest CoverType & 581,012 筆；線性 385、MLP-16 999 參數；成本實驗�
 \toprule
 實驗 & 資料與切分 & $K\times R$ & 學習率／批次大小 & 裁剪／雜訊 & 模型 \\
 \midrule
-Adult 更新來源 & Adult，9 特徵；種子 42 & $3\times5$ & 0.01／128 & $C=1.0$；Gaussian 倍率 0.08（標準差 $0.08\,C$） & 線性 $9\to1$ \\
+Adult 更新來源 & Adult，9 特徵；種子 42 & $3\times1$（第 1 輪） & 0.01／128 & $C=1.0$；Gaussian 倍率 0.08（標準差 $0.08\,C$） & 線性 $9\to1$ \\
 12 個二元資料集 & 303--4,601 筆；種子 42／52／62 & $3\times5$ & 0.01／64 & 1.0；0.08 & 線性 \\
 Iris／Wine／Digits & 種子 42／52／62 & $3\times10$ & 0.03／64（本地訓練 2 個 epoch） & 1.0；0.08 & 線性 softmax（15／42／650 參數） \\
 CoverType 樣本量 & 訓練 10,000／100,000／464,809；分層 IID；3 組種子 & $3\times5$ & 0.01／1,024 & 1.0；0.08 & 線性 $54\to7$（385） \\
@@ -532,7 +532,7 @@ Halo2 實作通過 8 項電路與聯邦流程測試，包括拒絕更換輪次�
 \label{fig:multiround}
 \end{figure}
 
-表~\ref{tab:multiround} 的每更新證明時間 $1.9520\pm0.7963$ 秒與單份基準的 $1.8452\pm0.0407$ 秒量測對象不同：前者先對每條軌跡的 30 份證明取平均，再對 5 條軌跡取平均（$n=5$，軌跡平均介於 1.29 至 2.87 秒）；後者是 10 個獨立程序各產生一份證明（$n=10$）。兩者電路常數相同，但多輪實驗在同一程序內連續執行訓練、30 份證明與 210 次負面探測，因此不宜直接比較。各種子在獨立程序中執行相同的工作量，且證明與驗證時間同步變化（種子 42 為 1.29／0.028 秒，種子 82 為 2.87／0.069 秒），推測軌跡間的變異來自量測期間機器負載的差異，而非電路差異。
+表~\ref{tab:multiround} 的每更新證明時間 $1.9520\pm0.7963$ 秒與單份基準的 $1.8452\pm0.0407$ 秒量測對象不同：前者先對每條軌跡的 30 份證明取平均，再對 5 條軌跡取平均（$n=5$，軌跡平均介於 1.29 至 2.87 秒）；後者是 10 個獨立程序各產生一份證明（$n=10$）。兩者電路常數相同，但多輪實驗在同一程序內連續執行訓練、30 份證明與 210 次負面探測，因此不宜直接比較。各種子在獨立程序中執行相同的工作量，且證明與驗證時間同步變化（種子 42 為 1.29／0.028 秒，種子 82 為 2.87／0.069 秒），軌跡間變異的原因本研究未另行量測。
 
 \subsection{理想離散機制的隱私預算}
 \label{sec:privacy}
@@ -585,28 +585,28 @@ $k$ & 組合次數 & $\eps$ 上界 & $\delta$ 下限 & 域低位元取樣偏差�
 \label{sec:utility}
 本節的加噪使用公開種子的 Gaussian 雜訊，沒有經過 Halo2 電路驗證，驗證者視角的隱私預算為 $\eps=\infty$（第~\ref{sec:gap} 節）；結果只說明固定裁剪與加噪參數在不同資料上的效用代價，不能用來評估 Halo2 機制的效用。
 
-表~\ref{tab:binary} 顯示，12 個二元資料集有 9 個在預設參數下達到 90\% 準確率保留率。未達門檻的 Banknote 與 Blood Transfusion 另做參數掃描：雜訊倍率 0.04 並增加輪數（Banknote 10 輪、Blood Transfusion 15 輪）時，保留率分別達 0.9970 與 0.9882（掃描中的最佳設定），顯示結果對參數敏感；Heart Disease 的保留率為 0.8309，未另行調參。Titanic 已移除事件後才記錄的救生艇編號（boat）與遺體編號（body）兩個欄位，以避免標籤洩漏。多類別 Iris、Wine、Digits 的保留率分別為 1.0000、1.0095、0.9846（Wine 略高於 1 屬 3 組種子平均下的隨機差異）。
+表~\ref{tab:binary} 同時列出各資料集的多數類別比例。在此訓練設定（5 輪、每輪本地訓練 1 個 epoch）下，只有 Breast Cancer、Heart Disease、Pima、Spambase 與 Titanic 五個資料集的 FL 準確率明顯高於多數類別比例，其加噪保留率介於 0.8309 至 0.9937；其餘 7 個資料集的 FL 準確率接近或低於多數類別比例，表示模型未充分訓練，其保留率不能代表加噪的效用代價。Titanic 已移除事件後才記錄的救生艇編號（boat）與遺體編號（body）兩個欄位，以避免標籤洩漏。多類別 Iris、Wine、Digits 的 FL 準確率為 0.8667、0.9722、0.9611，保留率分別為 1.0000、1.0095、0.9846（Wine 略高於 1 屬 3 組種子平均下的隨機差異）。
 
 \begin{table}[H]
 \centering\small
-\caption{12 個二元表格資料集的 FedAvg（FL）與加噪基準（DP）最終準確率（公開種子 Gaussian 雜訊，非 Halo2 機制；3 組種子平均；$K=3$、5 輪、$C=1.0$、雜訊倍率 0.08）}
+\caption{12 個二元表格資料集的 FedAvg（FL）與加噪基準（DP）最終準確率（公開種子 Gaussian 雜訊，非 Halo2 機制；3 組種子平均；$K=3$、5 輪、$C=1.0$、雜訊倍率 0.08；多數類別比例為全部預測為最多類別時的準確率）}
 \label{tab:binary}
-\begin{tabular}{lrrrrc}
+\begin{tabular}{lrrrrr}
 \toprule
-資料集 & 樣本數 & FL & DP & 保留率 & $\ge 90\%$ \\
+資料集 & 樣本數 & 多數類別比例 & FL & DP & 保留率 \\
 \midrule
-Banknote Authentication & 1,372 & 0.5733 & 0.4679 & 0.8161 & 否 \\
-Blood Transfusion & 748 & 0.6156 & 0.5356 & 0.8700 & 否 \\
-Breast Cancer Wisconsin & 569 & 0.9123 & 0.8918 & 0.9776 & 是 \\
-German Credit & 1,000 & 0.7117 & 0.7100 & 0.9977 & 是 \\
-Heart Disease（Cleveland） & 303 & 0.7432 & 0.6175 & 0.8309 & 否 \\
-ILPD & 583 & 0.6097 & 0.6011 & 0.9860 & 是 \\
-KC2 & 522 & 0.7937 & 0.7841 & 0.9880 & 是 \\
-PC4 & 1,458 & 0.8208 & 0.7945 & 0.9680 & 是 \\
-Pima Diabetes & 768 & 0.7316 & 0.7143 & 0.9763 & 是 \\
-Spambase & 4,601 & 0.9131 & 0.9073 & 0.9937 & 是 \\
-Tic-Tac-Toe & 958 & 0.6563 & 0.6458 & 0.9841 & 是 \\
-Titanic（已去除 boat／body） & 1,309 & 0.7557 & 0.7392 & 0.9781 & 是 \\
+Banknote Authentication & 1,372 & 0.5554 & 0.5733 & 0.4679 & 0.8161 \\
+Blood Transfusion & 748 & 0.7620 & 0.6156 & 0.5356 & 0.8700 \\
+Breast Cancer Wisconsin & 569 & 0.6274 & 0.9123 & 0.8918 & 0.9776 \\
+German Credit & 1,000 & 0.7000 & 0.7117 & 0.7100 & 0.9977 \\
+Heart Disease（Cleveland） & 303 & 0.5446 & 0.7432 & 0.6175 & 0.8309 \\
+ILPD & 583 & 0.7136 & 0.6097 & 0.6011 & 0.9860 \\
+KC2 & 522 & 0.7950 & 0.7937 & 0.7841 & 0.9880 \\
+PC4 & 1,458 & 0.8779 & 0.8208 & 0.7945 & 0.9680 \\
+Pima Diabetes & 768 & 0.6510 & 0.7316 & 0.7143 & 0.9763 \\
+Spambase & 4,601 & 0.6060 & 0.9131 & 0.9073 & 0.9937 \\
+Tic-Tac-Toe & 958 & 0.6534 & 0.6563 & 0.6458 & 0.9841 \\
+Titanic（已去除 boat／body） & 1,309 & 0.6180 & 0.7557 & 0.7392 & 0.9781 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -667,7 +667,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 \end{enumerate}
 實際控制聚合的證據來自 EZKL 單輪證明閘（接受 2 個、拒絕 1 個更新）與 Halo2 多輪實驗（150 份證明決定是否聚合，重播由實際 ticket 狀態拒絕；其餘 6 種探測在 ticket 的隔離副本上執行）。
 
-效用方面（公開種子 Gaussian 雜訊，非 Halo2 機制），12 個二元資料集中 9 個在預設參數下維持 90\% 以上的準確率保留率；Banknote 與 Blood Transfusion 調整輪數與雜訊倍率後，掃描中的最佳設定保留率可達 0.9970 與 0.9882；CoverType 的完整訓練集與多數非同質切分在固定參數下未達 90\%。
+效用方面（公開種子 Gaussian 雜訊，非 Halo2 機制），在 FL 準確率明顯高於多數類別比例的 5 個二元資料集中，固定參數下的保留率介於 0.8309 至 0.9937；CoverType 的完整訓練集與多數非同質切分在固定參數下未達 90\%。
 
 \subsection{執行困難與調整}
 直接量化浮點裁剪與加噪時，9 個誠實案例中有 8 個的加性關係不成立，因此改採 canonical 整數見證與容差規則。雜訊部分以離散二項式取樣取代提案的拉普拉斯取樣，讓位元取樣可在電路內直接驗證。多輪測試曾因 JSON 序列化後還原的浮點數值差異，造成模型摘要不符；改以保留浮點數完整位元的序列化格式後，已透過獨立程序重驗模型鏈。
