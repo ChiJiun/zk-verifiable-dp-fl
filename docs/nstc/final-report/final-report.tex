@@ -324,14 +324,14 @@ Halo2 電路驗證三項關係：(1) 私有量化更新落在公開裁剪上界�
 \sum_i \qclip[i]^2 \le (Cs)^2+\lambda,\qquad \qnoisy[i]=\qclip[i]+\qnoise[i]\ \ \forall i,
 \label{eq:constraints}
 \end{equation}
-其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差為先前參數掃描選定、寫入伺服器端的固定常數，等於允許平方範數超出上界約 0.42\%。
+其中 $\lambda$ 為吸收裁剪上界捨入誤差的固定容差。推薦 profile 為 $s=10{,}000$、$C=1.0$、雜訊倍率 0.08、容差 4,201 ppm（$\lambda=420{,}100$）；此容差在資料前處理修正前的參數掃描中選定（當時誠實案例最大超額為 4,200 ppm），並固定寫入伺服器端，等於允許平方範數超出上界約 0.42\%。前處理修正後未重新調整此常數，因此第~\ref{sec:res-constraint} 節的結果相當於以新資料檢驗一個事先固定的容差。
 
 \textbf{ppm 的換算。}超額以裁剪上界的百萬分之一表示，容差再由 ppm 換回絕對整數：
 \begin{equation}
 \mathrm{excess}_{\mathrm{ppm}}=10^6\cdot\frac{\sum_i\qclip[i]^2-(Cs)^2}{(Cs)^2},\qquad
 \lambda=\mathrm{round}\!\left(\frac{(Cs)^2\cdot\mathrm{ppm}}{10^6}\right).
 \end{equation}
-推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。在本報告的 9 個誠實案例中，最大超額為 592 ppm（出現在 $s=1{,}000$；$s=10{,}000$ 為 76.37 ppm），裁剪篡改案例的最小超額為 59,800 ppm，4,201 ppm 落在兩者之間。\footnote{安全區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
+推薦 profile 下 $(Cs)^2=10^8$，故 4,201 ppm 對應 $\lambda=420{,}100$。在本報告的 9 個誠實案例中，最大超額為 592 ppm（出現在 $s=1{,}000$；$s=10{,}000$ 為 76.37 ppm），裁剪篡改案例的最小超額為 59,800 ppm，4,201 ppm 落在兩者之間（依新資料重新掃描的最小可行容差為 593 ppm）。\footnote{安全區間見 \path{experiments/canonical_witness/results/slack_policy_summary.md} 與 \path{experiments/constraint_profile/results/summary.md}，伺服器端的容差常數見 \path{experiments/proof_gated_round/gate.py}；超額量測見 \path{experiments/quantized_constraint_analysis/results/summary.md}。}同一個 ppm 在不同尺度下對應不同的絕對 $\lambda$。
 
 \textbf{各實驗線的量化尺度不同。}兩條實驗線與不同維度的成本實驗使用不同的量化尺度，彼此不可直接比較，對照見表~\ref{tab:scales}。
 
@@ -459,7 +459,7 @@ Halo2 秘密隨機性電路 & $d=4$、$C_q^2=4$、$k=16$、雜訊單位 1 & Zcas
 
 \begin{table}[H]
 \centering\small
-\caption{直接量化浮點條件與 canonical 整數見證的比較（前兩列的篡改案例為 9 個破壞加性關係的含噪更新篡改；第三列另加 9 個裁剪篡改，共 18 個）}
+\caption{直接量化浮點條件與 canonical 整數見證的比較（第一列的誠實案例多數同樣不滿足加性關係，篡改拒絕率不具區分力；前兩列的篡改案例為 9 個破壞加性關係的含噪更新篡改；第三列另加 9 個裁剪篡改，共 18 個）}
 \label{tab:constraint}
 \begin{tabular}{lccc}
 \toprule
@@ -661,7 +661,7 @@ CoverType MLP-32 & 1,991 & $1.658\pm0.431$ & $0.050\pm0.016$ & 12,282 & 17,922 &
 
 對第~2 章三個研究問題的回答如下：
 \begin{enumerate}
-  \item \textbf{雜訊生成過程的算術電路化：完成（限固定 4 維 profile）。}Halo2 電路由設定階段註冊的秘密與本輪情境，經 Poseidon PRG、canonical 位元分解與 $k=16$ 中心化二項式取樣產生雜訊，並與裁剪、加性關係一起證明；150 份逐更新證明決定是否聚合，1,050 次負面探測全數被拒（第~\ref{sec:res-halo2} 節）。在更新相關數值中只公開 $\qnoisy$（另公開情境欄位與承諾），理想機制的會計值為 $\eps\le28.84$（第~\ref{sec:privacy} 節）。對照實驗顯示，若雜訊不在證明內生成（EZKL 約束線與加噪基準），驗證者可扣除雜訊（第~\ref{sec:gap} 節），這正是需要秘密隨機性電路的原因；385 至 1,991 維的更新尚無雜訊生成電路。
+  \item \textbf{雜訊生成過程的算術電路化：完成（限固定 4 維 profile）。}Halo2 電路由設定階段註冊的秘密與本輪情境，經 Poseidon PRG、canonical 位元分解與 $k=16$ 中心化二項式取樣產生雜訊，並與裁剪、加性關係一起證明；150 份逐更新證明決定是否聚合，1,050 次負面探測全數被拒（第~\ref{sec:res-halo2} 節）。在更新相關數值中只公開 $\qnoisy$（另公開情境欄位與承諾），理想機制在非適應性組合下的會計值為 $\eps\le28.84$（第~\ref{sec:privacy} 節）。對照實驗顯示，若雜訊不在證明內生成（EZKL 約束線與加噪基準），驗證者可扣除雜訊（第~\ref{sec:gap} 節），這正是需要秘密隨機性電路的原因；385 至 1,991 維的更新尚無雜訊生成電路。
   \item \textbf{量化對可驗證性與隱私的影響：部分完成。}已完成量化對可驗證性的分析：直接量化浮點條件時，9 個誠實案例中只有 1 個精確滿足加性關係，會誤拒誠實更新；採用 canonical 整數見證與 4,201 ppm 容差時，誠實案例 9/9 接受、篡改案例 18/18 拒絕（第~\ref{sec:res-constraint} 節）。未完成：量化尺度對 $(\eps,\delta)$ 的系統性靈敏度分析。
   \item \textbf{證明效能與實用性邊界：部分完成。}已在 x86 CPU 上完成單份證明的量測。Halo2 4 維單份證明約 1.85 秒、3,840 位元組；EZKL 約束證明到 1,991 維平均 1.658 秒、峰值 RSS 471 MiB，驗證時間與證明大小幾乎不隨維度變化（第~\ref{sec:cost} 節）。未完成：大規模多輪設定下累積證明成本的實測，以及原提案的 ARM 邊緣裝置量測。
 \end{enumerate}
