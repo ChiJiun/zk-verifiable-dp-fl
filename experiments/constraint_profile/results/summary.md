@@ -3,8 +3,8 @@
 - Recommended slack (ppm): 4201
 - Honest profiles accepted: 9/9
 - Tampered profiles rejected: 18/18
-- Max honest clipping excess (ppm): 4200.0
-- Min tampered clipping excess (ppm): 73300.0
+- Max honest clipping excess (ppm): 592.0
+- Min tampered clipping excess (ppm): 59800.0
 - Max tampered relation gap: 1
 
 Interpretation:

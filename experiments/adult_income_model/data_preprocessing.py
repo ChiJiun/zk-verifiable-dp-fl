@@ -71,6 +71,13 @@ def download_and_prepare_data():
         'capital-gain', 'capital-loss', 'hours-per-week', 'native-country', 'income'
     ]
     
+    # 已有原始資料時直接讀取，避免重複下載
+    raw_path = Path('data/raw/adult_raw.csv')
+    if raw_path.exists():
+        df = pd.read_csv(raw_path)
+        print(f"✅ 讀取既有原始資料: {len(df)} 筆")
+        return df
+
     # 下載資料
     train_url = "https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.data"
     test_url = "https://archive.ics.uci.edu/ml/machine-learning-databases/adult/adult.test"
@@ -96,9 +103,9 @@ def preprocess_data(df):
     
     print("\n🔧 開始資料預處理...")
     
-    # 移除缺失值
-    df = df.replace(' ?', np.nan)
-    df = df.dropna()
+    # 移除缺失值（讀檔時已去除前導空白，缺值為 '?'）
+    df = df.replace('?', np.nan)
+    df = df.dropna().reset_index(drop=True)
     print(f"  移除缺失值後: {len(df)} 筆")
     
     # 選擇數值特徵（簡化模型）
@@ -108,27 +115,25 @@ def preprocess_data(df):
     # 選擇部分類別特徵
     categorical_features = ['workclass', 'marital-status', 'occupation', 'sex']
     
-    # 編碼類別特徵
-    le = LabelEncoder()
-    for col in categorical_features:
-        df[col + '_encoded'] = le.fit_transform(df[col])
-    
-    # 準備特徵矩陣
-    feature_cols = numerical_features + [col + '_encoded' for col in categorical_features]
-    X = df[feature_cols].values
-    
-    # 目標變數
-    df['income_binary'] = (df['income'].str.strip() == '>50K').astype(int)
-    y = df['income_binary'].values
-    
-    # 標準化
-    scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(X)
-    
-    # 分割資料集
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_scaled, y, test_size=0.2, random_state=42, stratify=y
+    # 目標變數（adult.test 的標籤結尾有句點，例如 '>50K.'）
+    y = (df['income'].str.strip().str.rstrip('.') == '>50K').astype(int).values
+
+    # 先切分，再只用訓練集擬合類別編碼與標準化
+    train_idx, test_idx = train_test_split(
+        np.arange(len(df)), test_size=0.2, random_state=42, stratify=y
     )
+    df_train, df_test = df.iloc[train_idx].copy(), df.iloc[test_idx].copy()
+    for col in categorical_features:
+        le = LabelEncoder().fit(df_train[col])
+        mapping = {c: i for i, c in enumerate(le.classes_)}
+        df_train[col + '_encoded'] = df_train[col].map(mapping)
+        df_test[col + '_encoded'] = df_test[col].map(mapping).fillna(-1)
+
+    feature_cols = numerical_features + [col + '_encoded' for col in categorical_features]
+    scaler = StandardScaler().fit(df_train[feature_cols].values)
+    X_train = scaler.transform(df_train[feature_cols].values)
+    X_test = scaler.transform(df_test[feature_cols].values)
+    y_train, y_test = y[train_idx], y[test_idx]
     
     print(f"  訓練集: {len(X_train)} 筆")
     print(f"  測試集: {len(X_test)} 筆")

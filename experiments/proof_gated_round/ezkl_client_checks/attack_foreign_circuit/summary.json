@@ -1,10 +1,10 @@
 {
   "sha256": {
-    "settings.json": "3583db47abf30d346344f596f8632797b9d5f27bdb06b285fef1d4c7909a0f82",
-    "network.ezkl": "ea7c0d528fefc50ef897b58d2f30622a18fb8376998977b258609e92669796ca",
-    "kzg.srs": "ebc0989442683fcb0185aeab47fb06fae8c33a7f5ec69af0b82dd5a930836b8a",
-    "vk.key": "a7e2bb9ab7a29e9b51c2114c629412c33fd83e9a2296917ea1de0597cdd1bff8"
+    "settings.json": "30ce5d16f4c12931dd99cf07d06444f283340a2d7679da50764f0c9fa43da133",
+    "network.ezkl": "7e0f5b83616eee1195ab5c98e0da141d76b42a218deb35bd0f37201c4bf30b27",
+    "kzg.srs": "a3c9ce988cd7871a4f3b31e95b288753bb5fa650789632852d49c9190d494e87",
+    "vk.key": "2ed6445e7c94316ad3fdb41fe5d75c63bb4e9f8105b938306b260759f63eefd3"
   },
-  "prove_seconds": 0.3354228000098374,
+  "prove_seconds": 0.08655410000937991,
   "client_reported_verified": true
 }
