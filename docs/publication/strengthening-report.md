@@ -12,7 +12,7 @@
 
 | 要求 | 完成狀態 | 最主要證據 | 主張邊界 |
 |---|---|---|---|
-| Hidden randomness／PRG／sampler 進 ZK circuit | 已完成固定 profile | Halo2 verifiable-randomness circuit actual Halo2 proof、4/4 circuit tests | `d=4, k=16, C²=4`；freshness/replay cache 仍是 host state machine |
+| Hidden randomness／PRG／sampler 進 ZK circuit | 已完成固定 profile | Halo2 verifiable-randomness circuit actual Halo2 proof、12/12 circuit tests | `d=4, k=16, C²=4`；freshness/replay cache 仍是 host state machine |
 | 正式 client-level DP theorem/accountant | 已完成固定 profile | discrete-noise accounting exact PLD，ε≤28.840669 at δ=1e-5 | Replacement-client adjacency、fixed participation；real Poseidon 為 conditional computational DP |
 | Seeds、硬體、backend | 已完成本機，CI 已建置 | cross-backend reproducibility 本機 10/10 proofs；EZKL + Halo2；Windows/Linux workflow | 兩 backend circuit 不相同，不能當受控效能比較；雲端 runner 結果須以 CI artifact 為準 |
 | 模型、clients、rounds scaling | 已完成 production-oriented stress test | production-oriented scaling：9 actual EZKL proofs、40 FL trajectories、最多 50×20 | 全量逐更新 proof latency 是外推；local optimizer 不在 proof circuit |

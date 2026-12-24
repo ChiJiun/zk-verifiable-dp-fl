@@ -127,13 +127,17 @@ does not establish population utility or production readiness.
 Result directories use `-text` Git attributes so JSON/Markdown newline conversion
 does not break their artifact hashes on another OS. Source hashes in each run
 describe the working-copy bytes at execution time; Git HEAD/dirty state is also
-recorded. The checked-in proof/circuit code corresponds to commit `f2ca1cf`;
-the run began before that source commit, so source hashes are the run's primary
-code provenance, not the base HEAD value alone.
+recorded. For `results_roundtrip`, the proof/circuit code was first checked in at
+commit `f2ca1cf`; the run began before that source commit, so source hashes are
+that run's primary code provenance, not the base HEAD value alone.
 
 Known provenance gap (found in the 2026-11-16 review): of the five source hashes in
 `results_roundtrip/config.json`, `src/main.rs`, `src/federated.rs`, `Cargo.lock` and
-`run_experiment.py` match the checked-in files, but `Cargo.toml` does not.
+`run_experiment.py` match the files as checked in up to commit `a7ecb46`, but
+`Cargo.toml` does not. Commit `811accf` later changed `src/main.rs`,
+`src/federated.rs` and `run_experiment.py` (dishonest-prover tests and the
+one-release rule); the hashes of those versions are in
+`results_committed/config.json`.
 `hardware_manifest.json` records `Cargo.toml` as modified and uncommitted when the run
 started (`git_status_at_start`). The only committed change to `Cargo.toml` between
 `dfa4428` and `f2ca1cf` is enabling serde_json `float_roundtrip`, which this run

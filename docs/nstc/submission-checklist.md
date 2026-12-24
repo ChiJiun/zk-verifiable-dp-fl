@@ -24,7 +24,7 @@
 
 | 問題 | 結果 | 來源 |
 |---|---|---|
-| Randomness 是否真的在 circuit 內 | Actual Halo2 tests 8/8 通過，包含 zero-noise、context swap 等拒絕案例 | `experiments/halo2_verifiable_randomness/` |
+| Randomness 是否真的在 circuit 內 | Actual Halo2 tests 18/18 通過，包含 zero-noise、context swap 等拒絕案例 | `experiments/halo2_verifiable_randomness/` |
 | 是否有有限 privacy budget | 固定 `d=4, k=16`、10 rounds、replacement-client profile 的理想離散機制：會計結果 `epsilon ≈ 28.84`（`28.840669`）at `delta=1e-5`；實際協定完整 transcript 的 DP 證明尚待完成 | `experiments/discrete_noise_accounting/results/accounting_results.json` |
 | 是否連到多輪 FL | 3 clients × 10 rounds × 5 seeds，150/150 proofs 通過並可從磁碟重驗模型鏈 | `experiments/actual_multiround_halo2/results_roundtrip/summary.json` |
 | 高維成本是否量測 | 385–1,991 維 actual EZKL constraint proofs；K=50、R=20 training stress test | `experiments/production_scaling/results/` |
