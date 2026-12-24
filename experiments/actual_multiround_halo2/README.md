@@ -100,7 +100,9 @@ checks bit-for-bit serialization; no approximate model-hash tolerance was added.
 
 `results_committed` repeats the five-seed matrix from committed code. Its
 `hardware_manifest.json` records `git_head` `811accf` and an empty
-`git_status_at_start`, and the run adds the one-release checks: 150 repeat
+`git_status_at_start`. The runner creates its output directory before it reads
+the Git status, so the run wrote to a directory outside the repository and the
+result was copied in afterwards. The run adds the one-release checks: 150 repeat
 challenge requests and 150 repeat client commitments, all refused. All 150 proofs
 verify and re-verify from disk, and all 1,050 probes are rejected. Secrets, salts
 and challenges are fresh, so proofs and noisy accuracy differ from

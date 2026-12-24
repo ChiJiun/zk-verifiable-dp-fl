@@ -22,8 +22,9 @@ Both live in the same simulated process and are covered by unit tests.
 ## Dishonest-prover tests
 
 `cargo test --release` runs 18 tests. Seven of them play a prover that tampers
-with the witness (`Tamper` in `src/main.rs`, compiled into test builds only; it
-changes advice values and never a constraint, so the verifying key is unchanged):
+with the witness (`Tamper` in `src/main.rs`, selectable only in test builds;
+release builds always use `Tamper::None`). Tampering changes advice values and
+never a constraint, so the verifying key is unchanged:
 
 | Case | What the prover does | What rejects it |
 | --- | --- | --- |
