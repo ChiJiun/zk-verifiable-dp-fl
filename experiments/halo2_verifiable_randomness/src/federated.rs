@@ -9,6 +9,35 @@ const UNIT: f64 = 0.1;
 type Model = [f64; DIMENSION];
 type Sample = (Model, f64);
 
+/// Server side of the one-release rule: one challenge per (client, round), whether
+/// or not the submission that follows is accepted. A second challenge would bind a
+/// second, independent noise sample to the same round.
+#[derive(Default)]
+struct ChallengeRegistry {
+    issued: HashSet<(usize, usize)>,
+}
+
+impl ChallengeRegistry {
+    fn issue(&mut self, client: usize, round: usize) -> Option<Fp> {
+        self.issued
+            .insert((client, round))
+            .then(|| Fp::random(OsRng))
+    }
+}
+
+/// Client side of the same rule: a client commits to one update per round, so a
+/// server cannot collect several noisy releases of one round by asking again.
+#[derive(Default)]
+struct ReleaseGuard {
+    committed_rounds: HashSet<usize>,
+}
+
+impl ReleaseGuard {
+    fn begin_round(&mut self, round: usize) -> bool {
+        self.committed_rounds.insert(round)
+    }
+}
+
 #[derive(Clone)]
 struct Ticket {
     expected: Vec<Fp>,
@@ -175,6 +204,10 @@ struct RunReport {
     total_wall_seconds: f64,
     training_seconds: f64,
     probe_seconds: f64,
+    #[serde(default)]
+    repeat_challenge_requests_refused: usize,
+    #[serde(default)]
+    repeat_client_releases_refused: usize,
     setup_commitments: Vec<String>,
     updates: Vec<UpdateRecord>,
     probes: Vec<Probe>,
@@ -219,6 +252,7 @@ pub(super) fn run(args: &[String]) {
         dataset: "public seeded synthetic binary data; 3 features plus bias; client feature shift".into(),
         secret_source: "OS CSPRNG; fixed secret per client, fresh salt and challenge per update".into(),
         keygen_seconds, total_wall_seconds: 0.0, training_seconds: 0.0, probe_seconds: 0.0,
+        repeat_challenge_requests_refused: 0, repeat_client_releases_refused: 0,
         setup_commitments: commitments.iter().map(fp_le_hex).collect(),
         updates: vec![], probes: vec![], trajectory: vec![],
         claim_scope: "real per-update Halo2 proofs and accepted-only synthetic FL; training is outside circuit; probes use isolated tickets; privacy of full timing/commitment transcript is not certified".into(),
@@ -226,6 +260,8 @@ pub(super) fn run(args: &[String]) {
     let mut model = [0.0; DIMENSION];
     let mut clean = model;
     let mut contexts = HashSet::new();
+    let mut registry = ChallengeRegistry::default();
+    let mut guards: Vec<ReleaseGuard> = (0..clients).map(|_| ReleaseGuard::default()).collect();
     for round in 0..rounds {
         let round_start = Instant::now();
         let before = model;
@@ -238,11 +274,14 @@ pub(super) fn run(args: &[String]) {
         let mut accepted = vec![];
         let mut all_noisy = vec![];
         for client in 0..clients {
+            assert!(guards[client].begin_round(round), "one release per round");
             let salt = Fp::random(OsRng);
             // This commitment is received by the host before challenge generation.
             let committed_update = update_commitment_for(clipped[client], salt);
             let nonce = Fp::from((round * clients + client + 1) as u64);
-            let challenge = Fp::random(OsRng);
+            let challenge = registry
+                .issue(client, round)
+                .expect("first challenge of this client and round");
             let expected = vec![
                 Fp::from(client as u64),
                 Fp::from(round as u64),
@@ -358,6 +397,12 @@ pub(super) fn run(args: &[String]) {
                 cryptographic_verified: ok,
                 gate: retry_gate.into(),
             });
+            // One-release rule: no second challenge from the server, no second
+            // commitment from the client, for the same round.
+            assert!(registry.issue(client, round).is_none());
+            report.repeat_challenge_requests_refused += 1;
+            assert!(!guards[client].begin_round(round));
+            report.repeat_client_releases_refused += 1;
             report.probe_seconds += probe_start.elapsed().as_secs_f64();
         }
         model = aggregate(before, &accepted);
@@ -509,6 +554,25 @@ mod tests {
         wrong[INSTANCE_MODEL_HASH] += Fp::ONE;
         ticket.consumed = false;
         assert_eq!(ticket.submit(&wrong, true), "context_rejected");
+    }
+    #[test]
+    fn second_challenge_for_the_same_client_and_round_is_refused() {
+        let mut registry = ChallengeRegistry::default();
+        let first = registry.issue(0, 0).expect("first challenge");
+        assert!(registry.issue(0, 0).is_none());
+        // Other clients and later rounds are unaffected, and challenges are fresh.
+        let other_client = registry.issue(1, 0).expect("other client");
+        let next_round = registry.issue(0, 1).expect("next round");
+        assert!(first != other_client && first != next_round);
+        assert!(registry.issue(1, 0).is_none() && registry.issue(0, 1).is_none());
+    }
+    #[test]
+    fn client_commits_at_most_once_per_round() {
+        let mut guard = ReleaseGuard::default();
+        assert!(guard.begin_round(0));
+        assert!(!guard.begin_round(0));
+        assert!(guard.begin_round(1));
+        assert!(!guard.begin_round(0) && !guard.begin_round(1));
     }
     #[test]
     fn training_is_data_dependent_and_satisfies_circuit_range() {

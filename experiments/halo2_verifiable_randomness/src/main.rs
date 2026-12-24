@@ -49,6 +49,53 @@ type PoseidonChip = Pow5Chip<Fp, WIDTH, RATE>;
 
 mod federated;
 
+/// Witness tampering used only by tests that play a dishonest prover. It changes
+/// which values are written into advice cells and never changes a constraint, so
+/// the verifying key is the same for every variant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(test), allow(dead_code))]
+enum Tamper {
+    None,
+    /// Write zeros into the 2k decomposition bits that feed the noise sampler.
+    ZeroNoiseBits,
+    /// Decompose `output + p` instead of `output` (same field element, other bits).
+    AliasBits,
+    /// As `AliasBits`, and also forge the final comparison flags.
+    AliasBitsForgedFlags,
+    /// Keep the honest bits but leave them out of the running noisy sum.
+    FrozenNoiseSum,
+}
+
+fn modulus_biguint() -> BigUint {
+    let text = Fp::MODULUS;
+    if let Some(hex) = text.strip_prefix("0x") {
+        BigUint::parse_bytes(hex.as_bytes(), 16).unwrap()
+    } else {
+        BigUint::parse_bytes(text.as_bytes(), 10).unwrap()
+    }
+}
+
+/// The 255 little-endian bits a prover writes for `value`. `Tamper::None` gives the
+/// canonical decomposition; the other variants give what a dishonest prover would try.
+fn decomposition_bits_lsb(value: Fp, tamper: Tamper) -> Vec<bool> {
+    let repr = value.to_repr();
+    let bytes = repr.as_ref();
+    let mut bits: Vec<bool> = (0..FIELD_BITS)
+        .map(|index| (bytes[index / 8] >> (index % 8)) & 1 == 1)
+        .collect();
+    match tamper {
+        Tamper::None | Tamper::FrozenNoiseSum => {}
+        Tamper::ZeroNoiseBits => bits[..(2 * BINOMIAL_K)].fill(false),
+        Tamper::AliasBits | Tamper::AliasBitsForgedFlags => {
+            let alias = BigUint::from_bytes_le(bytes) + modulus_biguint();
+            if alias.bits() <= FIELD_BITS as u64 {
+                bits = (0..FIELD_BITS).map(|index| alias.bit(index as u64)).collect();
+            }
+        }
+    }
+    bits
+}
+
 #[derive(Clone, Debug)]
 struct CanonicalBitsConfig {
     bit: Column<Advice>,
@@ -111,15 +158,13 @@ impl CanonicalBitsConfig {
         mut layouter: impl Layouter<Fp>,
         source: &AssignedCell<Fp, Fp>,
         label: &str,
+        tamper: Tamper,
     ) -> Result<Vec<AssignedCell<Fp, Fp>>, Error> {
         let source_value = source.value().copied();
         let bits_lsb: Vec<Value<Fp>> = (0..FIELD_BITS)
             .map(|index| {
-                source_value.map(|value| {
-                    let repr = value.to_repr();
-                    let bytes = repr.as_ref();
-                    Fp::from(((bytes[index / 8] >> (index % 8)) & 1) as u64)
-                })
+                source_value
+                    .map(|value| Fp::from(decomposition_bits_lsb(value, tamper)[index] as u64))
             })
             .collect();
         let modulus_bits_lsb = modulus_bits_lsb();
@@ -145,6 +190,10 @@ impl CanonicalBitsConfig {
                 lesses[row] + equals[row] * Value::known(modulus) * (Value::known(Fp::ONE) - bit),
             );
             equals.push(equals[row] * matches);
+        }
+        if tamper == Tamper::AliasBitsForgedFlags {
+            equals[FIELD_BITS] = Value::known(Fp::ZERO);
+            lesses[FIELD_BITS] = Value::known(Fp::ONE);
         }
 
         layouter.assign_region(
@@ -392,6 +441,8 @@ struct VdpCircuit {
     secret: Value<Fp>,
     salt: Value<Fp>,
     q_clipped: [Value<i64>; DIMENSION],
+    #[cfg(test)]
+    tamper: Tamper,
 }
 
 impl VdpCircuit {
@@ -400,7 +451,19 @@ impl VdpCircuit {
             secret: Value::unknown(),
             salt: Value::unknown(),
             q_clipped: std::array::from_fn(|_| Value::unknown()),
+            #[cfg(test)]
+            tamper: Tamper::None,
         }
+    }
+
+    #[cfg(test)]
+    fn tamper(&self) -> Tamper {
+        self.tamper
+    }
+
+    #[cfg(not(test))]
+    fn tamper(&self) -> Tamper {
+        Tamper::None
     }
 }
 
@@ -604,6 +667,7 @@ impl Circuit<Fp> for VdpCircuit {
                 layouter.namespace(|| format!("canonical PRG bits {index}")),
                 &prg_output,
                 &format!("prg{index}"),
+                self.tamper(),
             )?;
             constrain_noisy_coordinate(
                 &config.arithmetic,
@@ -611,6 +675,7 @@ impl Circuit<Fp> for VdpCircuit {
                 &q_cells[index],
                 &bits[..(2 * BINOMIAL_K)],
                 &public_cells[INSTANCE_Q_NOISY_START + index],
+                self.tamper() == Tamper::FrozenNoiseSum,
             )?;
         }
 
@@ -664,12 +729,7 @@ impl Circuit<Fp> for VdpCircuit {
 }
 
 fn modulus_bits_lsb() -> Vec<bool> {
-    let text = Fp::MODULUS;
-    let modulus = if let Some(hex) = text.strip_prefix("0x") {
-        BigUint::parse_bytes(hex.as_bytes(), 16).unwrap()
-    } else {
-        BigUint::parse_bytes(text.as_bytes(), 10).unwrap()
-    };
+    let modulus = modulus_biguint();
     (0..FIELD_BITS)
         .map(|index| modulus.bit(index as u64))
         .collect()
@@ -734,6 +794,7 @@ fn constrain_noisy_coordinate(
     q_clipped: &AssignedCell<Fp, Fp>,
     bits: &[AssignedCell<Fp, Fp>],
     q_noisy: &AssignedCell<Fp, Fp>,
+    freeze_running_sum: bool,
 ) -> Result<(), Error> {
     assert_eq!(bits.len(), 2 * BINOMIAL_K);
     layouter.assign_region(
@@ -761,8 +822,10 @@ fn constrain_noisy_coordinate(
                     config.b,
                     index,
                 )?;
-                running_value =
-                    running_value + bit.value().copied() * Value::known(fp_from_i64(coefficient));
+                if !freeze_running_sum {
+                    running_value = running_value
+                        + bit.value().copied() * Value::known(fp_from_i64(coefficient));
+                }
                 running_cell = region.assign_advice(
                     || format!("running noisy value {}", index + 1),
                     config.a,
@@ -834,6 +897,8 @@ struct DemoBundle {
     circuit: VdpCircuit,
     instances: Vec<Fp>,
     q_noisy: [i64; DIMENSION],
+    #[cfg(test)]
+    prg_outputs: [Fp; DIMENSION],
 }
 
 fn demo_bundle(experiment_seed: u64) -> DemoBundle {
@@ -899,9 +964,15 @@ fn contextual_bundle(
     let prg_key = native_hash2(secret, context);
     let mut q_noise = [0_i64; DIMENSION];
     let mut q_noisy = [0_i64; DIMENSION];
+    #[cfg(test)]
+    let mut prg_outputs = [Fp::ZERO; DIMENSION];
     for index in 0..DIMENSION {
         let indexed = native_hash2(Fp::from(TAG_PRG), Fp::from(index as u64));
         let output = native_hash2(prg_key, indexed);
+        #[cfg(test)]
+        {
+            prg_outputs[index] = output;
+        }
         let repr = output.to_repr();
         let bytes = repr.as_ref();
         let mut positive = 0_i64;
@@ -931,9 +1002,13 @@ fn contextual_bundle(
             secret: Value::known(secret),
             salt: Value::known(salt),
             q_clipped: q_clipped.map(Value::known),
+            #[cfg(test)]
+            tamper: Tamper::None,
         },
         instances,
         q_noisy,
+        #[cfg(test)]
+        prg_outputs,
     }
 }
 
@@ -1130,5 +1205,217 @@ mod tests {
         }
         let prover = MockProver::run(CIRCUIT_K, &bundle.circuit, vec![bundle.instances]).unwrap();
         assert!(prover.verify().is_err());
+    }
+
+    // ---- Dishonest-prover tests: the witness itself is adversarial. ----
+
+    const Q_HONEST: [i64; DIMENSION] = [1, -1, 0, 1];
+
+    /// What the constraint system reports for this witness and public statement.
+    fn failures(bundle: &DemoBundle) -> Vec<String> {
+        let prover =
+            MockProver::run(CIRCUIT_K, &bundle.circuit, vec![bundle.instances.clone()]).unwrap();
+        match prover.verify() {
+            Ok(()) => vec![],
+            Err(list) => list.iter().map(|failure| format!("{failure:?}")).collect(),
+        }
+    }
+
+    /// A dishonest prover's submission: tampered witness plus the public noisy
+    /// update that the prover wants the server to accept.
+    fn dishonest(mut bundle: DemoBundle, tamper: Tamper, q_noisy: [i64; DIMENSION]) -> DemoBundle {
+        bundle.circuit.tamper = tamper;
+        for index in 0..DIMENSION {
+            bundle.instances[INSTANCE_Q_NOISY_START + index] = fp_from_i64(q_noisy[index]);
+        }
+        bundle.q_noisy = q_noisy;
+        bundle
+    }
+
+    fn noise_from_bits(bits: &[bool]) -> i64 {
+        let ones = |range: std::ops::Range<usize>| bits[range].iter().filter(|b| **b).count() as i64;
+        (ones(0..BINOMIAL_K) - ones(BINOMIAL_K..2 * BINOMIAL_K)) * NOISE_UNIT
+    }
+
+    /// A bundle in which at least one PRG output has a second 255-bit
+    /// representation, together with the noisy update those other bits give.
+    fn alias_case() -> (DemoBundle, [i64; DIMENSION]) {
+        for salt in 0x5a17_u64..0x5a17 + 64 {
+            let bundle = demo_bundle_with_material(
+                42,
+                Fp::from(0x5ec0_0001),
+                Fp::from(salt),
+                Fp::from(0xcafe_2026),
+            );
+            let mut q_noisy = [0_i64; DIMENSION];
+            let mut differs = false;
+            for index in 0..DIMENSION {
+                let output = bundle.prg_outputs[index];
+                let alias = decomposition_bits_lsb(output, Tamper::AliasBits);
+                differs |= alias != decomposition_bits_lsb(output, Tamper::None);
+                q_noisy[index] = Q_HONEST[index] + noise_from_bits(&alias);
+            }
+            if differs && q_noisy != bundle.q_noisy {
+                return (bundle, q_noisy);
+            }
+        }
+        panic!("no PRG output with a second 255-bit representation was found");
+    }
+
+    #[test]
+    fn honest_decomposition_reproduces_the_public_noise() {
+        let bundle = test_bundle();
+        for index in 0..DIMENSION {
+            let bits = decomposition_bits_lsb(bundle.prg_outputs[index], Tamper::None);
+            assert_eq!(Q_HONEST[index] + noise_from_bits(&bits), bundle.q_noisy[index]);
+        }
+        assert!(failures(&bundle).is_empty());
+    }
+
+    #[test]
+    fn dishonest_zero_noise_bits_are_rejected_by_the_decomposition() {
+        // The prover writes zeros into the sampler bits and publishes the update
+        // without noise. The noise relation then holds; the decomposition no
+        // longer adds up to the PRG output.
+        let bundle = dishonest(test_bundle(), Tamper::ZeroNoiseBits, Q_HONEST);
+        let found = failures(&bundle);
+        assert!(found.iter().any(|f| f.contains("canonical bits")), "{found:#?}");
+        assert!(
+            found.iter().all(|f| !f.contains("centered-binomial") && !f.contains("noise accumulation")),
+            "{found:#?}"
+        );
+    }
+
+    #[test]
+    fn dishonest_alias_decomposition_is_rejected_by_the_canonical_check() {
+        // `output + p` is the same field element with other bits, so the
+        // accumulator still equals the PRG output and the noise relation holds for
+        // the noise the prover prefers. Only the comparison with p rejects it.
+        let (bundle, alias_noisy) = alias_case();
+        for tamper in [Tamper::AliasBits, Tamper::AliasBitsForgedFlags] {
+            let found = failures(&dishonest(bundle.clone(), tamper, alias_noisy));
+            assert!(
+                found.iter().any(|f| f.contains("canonical field decomposition")),
+                "{tamper:?} passed the canonical check: {found:#?}"
+            );
+            // Everything else still holds, so nothing but that check stands in the way.
+            for other in [
+                "noise accumulation",
+                "centered-binomial",
+                "squared norm",
+                "sum equality",
+                "coordinate in",
+                "copy equality",
+                "small range",
+            ] {
+                assert!(
+                    found.iter().all(|f| !f.contains(other)),
+                    "{tamper:?}: {other} failed as well: {found:#?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn dishonest_running_sum_without_noise_is_rejected() {
+        let bundle = dishonest(test_bundle(), Tamper::FrozenNoiseSum, Q_HONEST);
+        let found = failures(&bundle);
+        assert!(found.iter().any(|f| f.contains("noise accumulation")), "{found:#?}");
+    }
+
+    #[test]
+    fn out_of_range_coordinate_within_the_norm_bound_is_rejected() {
+        // [2, 0, 0, 0] has squared norm 4, so the norm bound alone accepts it.
+        let bundle = contextual_bundle(
+            [2, 0, 0, 0],
+            [Fp::from(7), Fp::from(11), Fp::from(0xabc0_1234), Fp::from(0x9001)],
+            Fp::from(0x5ec0_0001),
+            Fp::from(0x5a17),
+            Fp::from(0xcafe_2026),
+        );
+        let found = failures(&bundle);
+        assert!(found.iter().any(|f| f.contains("coordinate in {-1,0,1}")), "{found:#?}");
+    }
+
+    #[test]
+    fn unregistered_secret_is_rejected() {
+        // The prover grinds over secrets to pick the noise; the server keeps the
+        // commitment registered at setup.
+        let registered = test_bundle();
+        let mut bundle = demo_bundle_with_material(
+            42,
+            Fp::from(0x5ec0_0002),
+            Fp::from(0x5a17),
+            Fp::from(0xcafe_2026),
+        );
+        bundle.instances[INSTANCE_SECRET_COMMITMENT] =
+            registered.instances[INSTANCE_SECRET_COMMITMENT];
+        assert!(!failures(&bundle).is_empty());
+    }
+
+    #[test]
+    fn update_changed_after_the_commitment_is_rejected() {
+        // The prover commits to one update, sees the challenge, then proves another.
+        let committed = test_bundle();
+        let context = [
+            committed.instances[INSTANCE_CLIENT_ID],
+            committed.instances[INSTANCE_ROUND_ID],
+            committed.instances[INSTANCE_MODEL_HASH],
+            committed.instances[INSTANCE_NONCE],
+        ];
+        let mut bundle = contextual_bundle(
+            [-1, -1, 0, 1],
+            context,
+            Fp::from(0x5ec0_0001),
+            Fp::from(0x5a17),
+            Fp::from(0xcafe_2026),
+        );
+        bundle.instances[INSTANCE_UPDATE_COMMITMENT] =
+            committed.instances[INSTANCE_UPDATE_COMMITMENT];
+        assert!(!failures(&bundle).is_empty());
+    }
+
+    #[test]
+    fn dishonest_witnesses_do_not_yield_verifying_proofs() {
+        // Same cases with the real prover and verifier instead of the mock prover.
+        let params: Params<EqAffine> = Params::new(CIRCUIT_K);
+        let vk = plonk::keygen_vk(&params, &VdpCircuit::without_values()).unwrap();
+        let pk = plonk::keygen_pk(&params, vk, &VdpCircuit::without_values()).unwrap();
+        let verifies = |bundle: &DemoBundle| -> bool {
+            let mut transcript = Blake2bWrite::<_, EqAffine, Challenge255<_>>::init(vec![]);
+            let created = plonk::create_proof(
+                &params,
+                &pk,
+                &[bundle.circuit.clone()],
+                &[&[&bundle.instances]],
+                OsRng,
+                &mut transcript,
+            );
+            if created.is_err() {
+                return false;
+            }
+            let proof = transcript.finalize();
+            let mut reader = Blake2bRead::<_, EqAffine, Challenge255<_>>::init(&proof[..]);
+            plonk::verify_proof(
+                &params,
+                pk.get_vk(),
+                SingleVerifier::new(&params),
+                &[&[&bundle.instances]],
+                &mut reader,
+            )
+            .is_ok()
+        };
+        assert!(verifies(&test_bundle()), "honest control must verify");
+        let (alias_bundle, alias_noisy) = alias_case();
+        assert!(verifies(&alias_bundle), "honest control must verify");
+        let cases = [
+            dishonest(test_bundle(), Tamper::ZeroNoiseBits, Q_HONEST),
+            dishonest(test_bundle(), Tamper::FrozenNoiseSum, Q_HONEST),
+            dishonest(alias_bundle.clone(), Tamper::AliasBits, alias_noisy),
+            dishonest(alias_bundle, Tamper::AliasBitsForgedFlags, alias_noisy),
+        ];
+        for bundle in &cases {
+            assert!(!verifies(bundle), "{:?} produced a verifying proof", bundle.circuit.tamper);
+        }
     }
 }
