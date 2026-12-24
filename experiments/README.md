@@ -10,7 +10,7 @@
 |---|---|---|
 | `halo2_verifiable_randomness` | Actual Halo2：context-bound secret、Poseidon PRG、canonical sampler、clipping/noise relation | `cargo test --release --manifest-path experiments/halo2_verifiable_randomness/Cargo.toml` |
 | `discrete_noise_accounting` | 固定 `d=4, k=16` profile 的 exact PLD accountant | `centered_binomial_accountant.py`、`results/accounting_results.json` |
-| `actual_multiround_halo2` | 3 clients × 10 rounds × 5 seeds 的逐更新 proof 與磁碟模型鏈重驗 | `run_experiment.py`、`results_roundtrip/summary.json` |
+| `actual_multiround_halo2` | 3 clients × 10 rounds × 5 seeds 的逐更新 proof 與磁碟模型鏈重驗 | `run_experiment.py`、`results_roundtrip/summary.json`、`results_committed/summary.json`（已提交程式的重跑） |
 | `cross_backend_reproducibility` | 多 seed、硬體 manifest、跨 OS CI | `run_halo2_seed_benchmark.py` |
 | `production_scaling` | 385–1,991 維 constraint cost 與 K/R scaling | `run_production_scaling.py` |
 | `robust_aggregation` | 合法範圍內 poisoning 與 median／trimmed mean | `run_robust_aggregation.py` |
