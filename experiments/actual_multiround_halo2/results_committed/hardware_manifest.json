@@ -1,0 +1,24 @@
+{
+  "label": "actual-multiround-local",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "system": "Windows",
+  "release": "11",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "physical_cores": 10,
+  "logical_cores": 12,
+  "memory_bytes": 34049417216,
+  "python": "3.12.3 | packaged by conda-forge | (main, Apr 15 2024, 18:20:11) [MSC v.1938 64 bit (AMD64)]",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "packages": {
+    "psutil": "5.9.0",
+    "scipy": "1.11.4"
+  },
+  "ci": false,
+  "github_runner_os": null,
+  "github_run_id": null,
+  "git_head": "811accfe8b05b684a2d99366bdadc30e5c09e269",
+  "git_status_at_start": "",
+  "binary_sha256": "b1995a0c5faabab7f49f0d01ef1a0785d40a2ce8d5ad2323d73f30d6b89e6391"
+}

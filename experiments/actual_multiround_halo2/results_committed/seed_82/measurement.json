@@ -1,0 +1,5 @@
+{
+  "wall_seconds": 213.12900549999904,
+  "peak_rss_mib": 238.953125,
+  "stdout": "seed=82 round=0 verified=3/3 accuracy=0.7168\nseed=82 round=1 verified=3/3 accuracy=0.6250\nseed=82 round=2 verified=3/3 accuracy=0.7109\nseed=82 round=3 verified=3/3 accuracy=0.7422\nseed=82 round=4 verified=3/3 accuracy=0.7207\nseed=82 round=5 verified=3/3 accuracy=0.6582\nseed=82 round=6 verified=3/3 accuracy=0.6328\nseed=82 round=7 verified=3/3 accuracy=0.6348\nseed=82 round=8 verified=3/3 accuracy=0.6230\nseed=82 round=9 verified=3/3 accuracy=0.6465"
+}

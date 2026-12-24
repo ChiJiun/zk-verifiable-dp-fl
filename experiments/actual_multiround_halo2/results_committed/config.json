@@ -1,0 +1,24 @@
+{
+  "seeds": [
+    42,
+    52,
+    62,
+    72,
+    82
+  ],
+  "clients": 3,
+  "rounds": 10,
+  "quantization_unit": 0.1,
+  "dimension": 4,
+  "k": 16,
+  "data": "public synthetic, 64/client, 512 test, seeded client feature shift",
+  "negative_probes": "isolated ticket copies except duplicate live submissions; no poisoning trajectory",
+  "predeclared_use": "integration and cost, descriptive accuracy only; no seed selection",
+  "source_sha256": {
+    "halo2_verifiable_randomness\\src\\main.rs": "6e3268b3582d278cf76e75a8ee99ad347b3a601f677d98825f05ea01412b1b00",
+    "halo2_verifiable_randomness\\src\\federated.rs": "db3f67a4a4c9f8d37f20112b1948db11423b84cff7e69902cf7c73365c029dd2",
+    "halo2_verifiable_randomness\\Cargo.lock": "4a24c2467b70ddbd49aa5ca0df7bfb7bc53f5eee97b691a4666905520c66a7b2",
+    "halo2_verifiable_randomness\\Cargo.toml": "b0bdbf13263d1f013db8317e8e33ea8692001bfcb64474884954ff04c92f4734",
+    "actual_multiround_halo2\\run_experiment.py": "183366ab7a7f5129423f8dd90d1634ce897ae175d1fd9b12a198dff442dae23a"
+  }
+}

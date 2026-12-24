@@ -17,8 +17,12 @@ from scipy.stats import t
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir",type=Path,default=Path(__file__).parent/'results_roundtrip')
+    parser.add_argument("--manifest-only",action='store_true',help='only write artifact_sha256.json')
     args = parser.parse_args()
     directory = args.results_dir.resolve()
+    if args.manifest_only:
+        print(write_manifest(directory))
+        return
     config = json.loads((directory/'config.json').read_text())
     summary = json.loads((directory/'summary.json').read_text())
     runs = [json.loads((directory/f'seed_{seed}'/'run.json').read_text()) for seed in config['seeds']]
@@ -170,12 +174,18 @@ python experiments/actual_multiround_halo2/privacy_boundary.py --output-dir expe
 '''
     (directory/'report_zh.md').write_text(note,encoding='utf-8')
     (Path(__file__).parent/'hackmd_update.md').write_text(note,encoding='utf-8')
+    write_manifest(directory)
+    print(directory/'report_zh.md')
+
+
+def write_manifest(directory):
     manifest = {}
     for path in sorted(directory.rglob('*')):
         if path.is_file() and path.name != 'artifact_sha256.json':
             manifest[str(path.relative_to(directory)).replace('\\','/')] = hashlib.sha256(path.read_bytes()).hexdigest()
-    (directory/'artifact_sha256.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
-    print(directory/'report_zh.md')
+    target = directory/'artifact_sha256.json'
+    target.write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+    return target
 
 
 if __name__ == '__main__':

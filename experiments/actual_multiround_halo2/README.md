@@ -24,6 +24,10 @@ for every update in a small, explicitly bounded FL trajectory.
   tamper, corrupted proof and retry after failure. Duplicate uses the consumed
   live ticket. Other probes use isolated ticket copies, not seven independently
   poisoned training trajectories. No claim of adaptive attack defense.
+- One release per (client, round). After each accepted update the run asks once
+  more for a challenge and once more for a client commitment for the same round;
+  both must be refused, and `audit_report` requires one refusal of each kind per
+  update. Both parties are simulated in one process.
 - Every proof and public statement is saved. A separate invocation regenerates
   the verification key from the witness-free circuit, verifies all saved proofs,
   checks setup commitments/model context, and reconstructs the model chain.
@@ -42,6 +46,12 @@ python experiments/actual_multiround_halo2/run_experiment.py --output-dir experi
 python experiments/actual_multiround_halo2/privacy_boundary.py --output-dir experiments/actual_multiround_halo2/my-privacy
 python experiments/actual_multiround_halo2/build_report.py --results-dir experiments/actual_multiround_halo2/my-run
 python experiments/actual_multiround_halo2/verify_artifacts.py --results-dir experiments/actual_multiround_halo2/my-run
+```
+
+`build_report.py` also rewrites `hackmd_update.md`. To write only the hash manifest:
+
+```powershell
+python experiments/actual_multiround_halo2/build_report.py --results-dir experiments/actual_multiround_halo2/my-run --manifest-only
 ```
 
 Standalone disk verification (repository root):
@@ -87,6 +97,25 @@ ULP. It is excluded from the successful matrix. After enabling serde_json
 `float_roundtrip`, all 30 pilot proofs and the model chain independently passed.
 `results_roundtrip` is a fresh five-seed matrix after that fix. The regression
 checks bit-for-bit serialization; no approximate model-hash tolerance was added.
+
+`results_committed` repeats the five-seed matrix from committed code. Its
+`hardware_manifest.json` records `git_head` `811accf` and an empty
+`git_status_at_start`, and the run adds the one-release checks: 150 repeat
+challenge requests and 150 repeat client commitments, all refused. All 150 proofs
+verify and re-verify from disk, and all 1,050 probes are rejected. Secrets, salts
+and challenges are fresh, so proofs and noisy accuracy differ from
+`results_roundtrip` (noisy final accuracy 0.7457 ± 0.1404 here, 0.8309 ± 0.0989
+there; the noise-free control is 0.9441 ± 0.0148 in both).
+
+Do not use this run's timings as cost figures. The machine was running other work:
+mean proving time fell from 17.2 s for the first seed to 5.0 s for the last. The
+report's table, figure and cost numbers still use `results_roundtrip`.
+
+The recorded source hashes of `src/main.rs`, `src/federated.rs` and
+`run_experiment.py` equal the SHA-256 of their Git blobs at `811accf`. `Cargo.toml`
+and `Cargo.lock` were CRLF checkouts; their hashes equal the blobs after removing
+carriage returns. `artifact_sha256.json` was written with
+`build_report.py --manifest-only`.
 
 Evidence includes proofs, run.json, disk-verification logs, negative-check logs,
 seed-level metrics, hardware/binary/source hashes and a plot. CIs use complete

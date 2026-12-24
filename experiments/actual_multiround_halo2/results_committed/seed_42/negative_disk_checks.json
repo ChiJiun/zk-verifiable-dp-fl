@@ -1,0 +1,20 @@
+[
+  {
+    "case": "model_chain",
+    "rejected": true,
+    "returncode": 101,
+    "output": "\nthread 'main' (61492) panicked at src\\federated.rs:518:9:\nassertion `left == right` failed\n  left: [1.2, -0.3333333333333333, 0.10000000000000002, 0.3]\n right: [0.20000000000000004, -0.3333333333333333, 0.10000000000000002, 0.3]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  },
+  {
+    "case": "noisy_value",
+    "rejected": true,
+    "returncode": 101,
+    "output": "\nthread 'main' (62684) panicked at src\\federated.rs:493:17:\nassertion `left == right` failed\n  left: 0x0000000000000000000000000000000000000000000000000000000000000004\n right: 0x0000000000000000000000000000000000000000000000000000000000000005\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  },
+  {
+    "case": "proof_bytes",
+    "rejected": true,
+    "returncode": 101,
+    "output": "\nthread 'main' (59656) panicked at src\\federated.rs:507:13:\nsaved proof invalid\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  }
+]
