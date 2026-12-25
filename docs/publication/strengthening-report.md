@@ -12,7 +12,7 @@
 
 | 要求 | 完成狀態 | 最主要證據 | 主張邊界 |
 |---|---|---|---|
-| Hidden randomness／PRG／sampler 進 ZK circuit | 已完成固定 profile | Halo2 verifiable-randomness circuit actual Halo2 proof、4/4 circuit tests | `d=4, k=16, C²=4`；freshness/replay cache 仍是 host state machine |
+| Hidden randomness／PRG／sampler 進 ZK circuit | 已完成固定 profile | Halo2 verifiable-randomness circuit actual Halo2 proof、12/12 circuit tests | `d=4, k=16, C²=4`；freshness/replay cache 仍是 host state machine |
 | 正式 client-level DP theorem/accountant | 已完成固定 profile | discrete-noise accounting exact PLD，ε≤28.840669 at δ=1e-5 | Replacement-client adjacency、fixed participation；real Poseidon 為 conditional computational DP |
 | Seeds、硬體、backend | 已完成本機，CI 已建置 | cross-backend reproducibility 本機 10/10 proofs；EZKL + Halo2；Windows/Linux workflow | 兩 backend circuit 不相同，不能當受控效能比較；雲端 runner 結果須以 CI artifact 為準 |
 | 模型、clients、rounds scaling | 已完成 production-oriented stress test | production-oriented scaling：9 actual EZKL proofs、40 FL trajectories、最多 50×20 | 全量逐更新 proof latency 是外推；local optimizer 不在 proof circuit |
@@ -57,7 +57,7 @@ Canonical decomposition 是必要修正：若只分配「看似正確」的低 b
 ### 2.2 結果
 
 - Honest mock/circuit test 通過。
-- Tampered `q_noisy`、swapped round context、zero-noise forgery 全部被拒絕；4/4 tests 通過。
+- Tampered `q_noisy`、swapped round context、zero-noise forgery 全部被拒絕；連同後來加入的不誠實證明者測試，12/12 circuit tests 通過。
 - Seed 42 actual proof：3,840 bytes，prove 1.889 秒、verify 0.067 秒，proof verified。
 - Client secret、salt、challenge 由 OS CSPRNG 產生；`experiment_seed` 只標示 run 並改變公開 nonce，不派生 secret。
 - 公開 JSON 保存可重建 statement 的 exact public instances，但不輸出 `q_clipped`、`q_noise` 或其低熵 hashes。

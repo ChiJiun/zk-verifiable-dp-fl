@@ -38,6 +38,9 @@ def audit_report(report):
     for p in report["probes"]:
         assert p["gate"] != "accepted"
         assert p["cryptographic_verified"] == (p["attack"] in {"duplicate_submission", "retry_after_failure"})
+    # One release per (client, round): each repeat request was made once and refused.
+    assert report["repeat_challenge_requests_refused"] == len(expected)
+    assert report["repeat_client_releases_refused"] == len(expected)
     assert len(report["trajectory"]) == rounds
     assert all(r["same_noisy_updates_without_gate_max_abs_difference"] == 0 for r in report["trajectory"])
 
@@ -84,6 +87,8 @@ def summarize(rows, reports):
             "proof_bytes_total": sum(u["proof_bytes"] for u in updates),
             "disk_reverified_proofs": len(updates), "negative_probes": len(probes),
             "negative_probes_rejected": sum(p["gate"] != "accepted" for p in probes),
+            "repeat_challenge_requests_refused": sum(r["repeat_challenge_requests_refused"] for r in reports),
+            "repeat_client_releases_refused": sum(r["repeat_client_releases_refused"] for r in reports),
             "metrics": metrics, "ci_unit": "one complete seeded trajectory (not individual proofs)",
             "scope": "fixed four-dimensional synthetic logistic FL; real proofs per update; no local training provenance or full-transcript DP certification"}
 

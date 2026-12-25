@@ -12,7 +12,7 @@
 
 | Gate | 狀態 | 最新證據 |
 |---|---|---|
-| P1 Actual verifiable-randomness circuit | 固定 profile 已完成 | Halo2 hidden randomness／sampler circuit；8/8 tests |
+| P1 Actual verifiable-randomness circuit | 固定 profile 已完成 | Halo2 hidden randomness／sampler circuit；18/18 tests |
 | P2 Formal privacy/security | Accountant 完成，security 仍部分 | `epsilon <= 28.840669` at `delta=1e-5`；PRF／unique-context 條件式定理，尚缺完整 reduction |
 | P3 Actual multi-round integration | 固定 profile 已完成 | 3 clients × 10 rounds × 5 seeds；150/150 actual proofs 與磁碟模型鏈重驗 |
 | P4 Publication-grade evaluation | 部分 | 10 seeds、K=50/R=20、1,991 維、robust attacks；缺 natural-client、partial participation 與 matched epsilon baselines |

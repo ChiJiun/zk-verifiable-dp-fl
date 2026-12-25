@@ -14,7 +14,31 @@ PRG outputs, or noise vector, that:
 6. `q_noisy = q_clipped + q_noise` and the integer clipping bound holds.
 
 Freshness, one-challenge-per-commitment, and replay-cache checks remain host
-state-machine checks, as specified in context-bound randomness protocol.
+state-machine checks, as specified in context-bound randomness protocol. The
+multi-round host (`src/federated.rs`) also keeps a one-release rule: the server
+issues one challenge per (client, round) and a client commits once per round.
+Both live in the same simulated process and are covered by unit tests.
+
+## Dishonest-prover tests
+
+`cargo test --release` runs 18 tests. Seven of them play a dishonest prover. The
+first three rows below, and the real-prover test, tamper with the witness through
+`Tamper` in `src/main.rs` (selectable only in test builds; release builds always
+use `Tamper::None`). Tampering changes advice values and never a constraint, so
+the verifying key is unchanged. The last three rows use an out-of-range witness
+or one that does not match a public commitment:
+
+| Case | What the prover does | What rejects it |
+| --- | --- | --- |
+| Zero noise bits | writes zeros into the 2k sampler bits and publishes the update without noise | decomposition no longer adds up to the PRG output |
+| Alias decomposition | decomposes `output + p` (same field element, other bits), with and without forged comparison flags | canonical comparison with the modulus; every other relation holds |
+| Frozen running sum | keeps honest bits but leaves them out of the noisy sum | noise accumulation gate |
+| Out-of-range coordinate | uses `[2, 0, 0, 0]`, squared norm 4 | coordinate range gate |
+| Unregistered secret | proves with another secret against the registered commitment | secret commitment |
+| Update changed after commitment | proves another update against the earlier commitment | update commitment |
+
+The first three are also run through the real prover and verifier: no verifying
+proof results. These are known attack shapes, not a soundness proof of the circuit.
 
 Run:
 

@@ -17,7 +17,7 @@ for relative,expected in manifest.items():
     assert path.resolve().is_relative_to(directory), 'manifest path escapes results'
     assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, relative
     if args.git_revision:
-        spec = f'{args.git_revision}:{path.relative_to(root).as_posix()}'
+        spec = f'{args.git_revision}:./{path.relative_to(root).as_posix()}'
         blob = subprocess.check_output(['git','show',spec],cwd=root)
         assert hashlib.sha256(blob).hexdigest() == expected, f'Git blob mismatch: {relative}'
 print(f'validated_artifacts={len(manifest)} git_blobs_checked={bool(args.git_revision)}')

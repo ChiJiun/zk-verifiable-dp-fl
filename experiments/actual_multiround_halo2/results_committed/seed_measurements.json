@@ -1,0 +1,57 @@
+[
+  {
+    "seed": 42,
+    "wall_seconds": 730.5560957000125,
+    "peak_rss_mib": 235.35546875,
+    "stdout": "seed=42 round=0 verified=3/3 accuracy=0.5879\nseed=42 round=1 verified=3/3 accuracy=0.6016\nseed=42 round=2 verified=3/3 accuracy=0.5254\nseed=42 round=3 verified=3/3 accuracy=0.5840\nseed=42 round=4 verified=3/3 accuracy=0.5215\nseed=42 round=5 verified=3/3 accuracy=0.5625\nseed=42 round=6 verified=3/3 accuracy=0.5117\nseed=42 round=7 verified=3/3 accuracy=0.5137\nseed=42 round=8 verified=3/3 accuracy=0.6641\nseed=42 round=9 verified=3/3 accuracy=0.7324",
+    "prove_mean_seconds": 17.232250453333332,
+    "verify_mean_seconds": 0.37124561333333334,
+    "keygen_seconds": 26.8916333,
+    "proof_gated_final_accuracy": 0.732421875,
+    "quantized_no_noise_final_accuracy": 0.93359375
+  },
+  {
+    "seed": 52,
+    "wall_seconds": 433.33759710006416,
+    "peak_rss_mib": 237.828125,
+    "stdout": "seed=52 round=0 verified=3/3 accuracy=0.8965\nseed=52 round=1 verified=3/3 accuracy=0.7891\nseed=52 round=2 verified=3/3 accuracy=0.4980\nseed=52 round=3 verified=3/3 accuracy=0.6992\nseed=52 round=4 verified=3/3 accuracy=0.6367\nseed=52 round=5 verified=3/3 accuracy=0.7266\nseed=52 round=6 verified=3/3 accuracy=0.8516\nseed=52 round=7 verified=3/3 accuracy=0.9141\nseed=52 round=8 verified=3/3 accuracy=0.8945\nseed=52 round=9 verified=3/3 accuracy=0.9395",
+    "prove_mean_seconds": 11.509151983333334,
+    "verify_mean_seconds": 0.24623224999999999,
+    "keygen_seconds": 11.2194622,
+    "proof_gated_final_accuracy": 0.939453125,
+    "quantized_no_noise_final_accuracy": 0.953125
+  },
+  {
+    "seed": 62,
+    "wall_seconds": 337.8355687999865,
+    "peak_rss_mib": 237.68359375,
+    "stdout": "seed=62 round=0 verified=3/3 accuracy=0.7637\nseed=62 round=1 verified=3/3 accuracy=0.6445\nseed=62 round=2 verified=3/3 accuracy=0.8203\nseed=62 round=3 verified=3/3 accuracy=0.6074\nseed=62 round=4 verified=3/3 accuracy=0.5996\nseed=62 round=5 verified=3/3 accuracy=0.6230\nseed=62 round=6 verified=3/3 accuracy=0.5645\nseed=62 round=7 verified=3/3 accuracy=0.6484\nseed=62 round=8 verified=3/3 accuracy=0.6777\nseed=62 round=9 verified=3/3 accuracy=0.6934",
+    "prove_mean_seconds": 8.93218991,
+    "verify_mean_seconds": 0.19638908,
+    "keygen_seconds": 8.0635842,
+    "proof_gated_final_accuracy": 0.693359375,
+    "quantized_no_noise_final_accuracy": 0.943359375
+  },
+  {
+    "seed": 72,
+    "wall_seconds": 292.515571200056,
+    "peak_rss_mib": 239.19140625,
+    "stdout": "seed=72 round=0 verified=3/3 accuracy=0.5840\nseed=72 round=1 verified=3/3 accuracy=0.3594\nseed=72 round=2 verified=3/3 accuracy=0.5332\nseed=72 round=3 verified=3/3 accuracy=0.5645\nseed=72 round=4 verified=3/3 accuracy=0.6562\nseed=72 round=5 verified=3/3 accuracy=0.6621\nseed=72 round=6 verified=3/3 accuracy=0.7051\nseed=72 round=7 verified=3/3 accuracy=0.6777\nseed=72 round=8 verified=3/3 accuracy=0.7227\nseed=72 round=9 verified=3/3 accuracy=0.7168",
+    "prove_mean_seconds": 7.2598152,
+    "verify_mean_seconds": 0.16437115,
+    "keygen_seconds": 11.253265,
+    "proof_gated_final_accuracy": 0.716796875,
+    "quantized_no_noise_final_accuracy": 0.958984375
+  },
+  {
+    "seed": 82,
+    "wall_seconds": 213.12900549999904,
+    "peak_rss_mib": 238.953125,
+    "stdout": "seed=82 round=0 verified=3/3 accuracy=0.7168\nseed=82 round=1 verified=3/3 accuracy=0.6250\nseed=82 round=2 verified=3/3 accuracy=0.7109\nseed=82 round=3 verified=3/3 accuracy=0.7422\nseed=82 round=4 verified=3/3 accuracy=0.7207\nseed=82 round=5 verified=3/3 accuracy=0.6582\nseed=82 round=6 verified=3/3 accuracy=0.6328\nseed=82 round=7 verified=3/3 accuracy=0.6348\nseed=82 round=8 verified=3/3 accuracy=0.6230\nseed=82 round=9 verified=3/3 accuracy=0.6465",
+    "prove_mean_seconds": 4.993188886666667,
+    "verify_mean_seconds": 0.10830663666666668,
+    "keygen_seconds": 3.2021507,
+    "proof_gated_final_accuracy": 0.646484375,
+    "quantized_no_noise_final_accuracy": 0.931640625
+  }
+]

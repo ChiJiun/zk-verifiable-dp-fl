@@ -13,6 +13,7 @@ class AuditTests(unittest.TestCase):
                 'updates':[{'round':0,'client':0,'gate':'accepted','proof_sha256':'x'}],
                 'probes':[{'round':0,'client':0,'attack':a,'gate':'rejected',
                            'cryptographic_verified':a in ['duplicate_submission','retry_after_failure']} for a in attacks],
+                'repeat_challenge_requests_refused':1,'repeat_client_releases_refused':1,
                 'trajectory':[{'same_noisy_updates_without_gate_max_abs_difference':0}]}
 
     def test_incomplete_or_duplicate_attack_matrix_rejected(self):
@@ -26,6 +27,13 @@ class AuditTests(unittest.TestCase):
         bad['updates'] = []
         with self.assertRaises(AssertionError):
             audit_report(bad)
+
+    def test_every_repeat_request_must_be_refused(self):
+        for field in ('repeat_challenge_requests_refused','repeat_client_releases_refused'):
+            bad = self.fixture()
+            bad[field] = 0
+            with self.assertRaises(AssertionError):
+                audit_report(bad)
 
     def test_replay_must_pass_crypto_but_fail_state(self):
         bad = self.fixture()
