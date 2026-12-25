@@ -57,7 +57,7 @@ Canonical decomposition 是必要修正：若只分配「看似正確」的低 b
 ### 2.2 結果
 
 - Honest mock/circuit test 通過。
-- Tampered `q_noisy`、swapped round context、zero-noise forgery 全部被拒絕；4/4 tests 通過。
+- Tampered `q_noisy`、swapped round context、zero-noise forgery 全部被拒絕；連同後來加入的不誠實證明者測試，12/12 circuit tests 通過。
 - Seed 42 actual proof：3,840 bytes，prove 1.889 秒、verify 0.067 秒，proof verified。
 - Client secret、salt、challenge 由 OS CSPRNG 產生；`experiment_seed` 只標示 run 並改變公開 nonce，不派生 secret。
 - 公開 JSON 保存可重建 statement 的 exact public instances，但不輸出 `q_clipped`、`q_noise` 或其低熵 hashes。

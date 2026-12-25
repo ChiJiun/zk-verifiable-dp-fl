@@ -120,7 +120,7 @@ carriage returns. `artifact_sha256.json` was written with
 `build_report.py --manifest-only`.
 
 Evidence includes proofs, run.json, disk-verification logs, negative-check logs,
-seed-level metrics, hardware/binary/source hashes and a plot. CIs use complete
+seed-level metrics, hardware/binary/source hashes and, for `results_roundtrip`, a plot. CIs use complete
 seeded trajectories as independent units. Five-seed accuracy is descriptive and
 does not establish population utility or production readiness.
 
