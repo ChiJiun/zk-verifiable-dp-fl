@@ -106,7 +106,7 @@ context-bound randomness protocol 把 replay、context swap、zero-noise 與 ada
 4. **補足資料與規模證據。** 實驗涵蓋 16 個資料集、581,012 筆大型資料、最多 10 clients、IID 與兩種 Dirichlet non-IID partition。
 5. **把 ZKML 成本轉成可量化結果。** Proving time、verification time、proof size、circuit rows、proving key、RSS 與 payload 均有實測資料，不再只使用「成本可接受」的抽象描述。
 6. **找出不能成立的過度主張。** Public seed 沒有有限 epsilon，bounded sign flip 不能被目前 gate 阻擋，深度模型與完整 local-training circuit 也尚未驗證。
-7. **提高結果的可重現性。** experimental-rigor audit 確認 27/27、90/90、48/48 與 1,440/1,440 核心矩陣完整、主鍵無重複，並保留環境版本及 SHA-256 manifest；privacy、threat、rigor 與 randomness 模組的 regression tests 亦為 31/31 通過。
+7. **提高結果的可重現性。** experimental-rigor audit 確認 27/27、90/90、48/48 與 1,440/1,440 核心矩陣完整、主鍵無重複，並保留環境版本及 SHA-256 manifest；privacy、threat、rigor、randomness、CoverType 與 non-IID 六個模組的 regression tests 亦為 31/31 通過。
 
 ## 四、過程中遇到的問題、處理方式與剩餘限制
 
