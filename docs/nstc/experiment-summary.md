@@ -117,7 +117,7 @@ context-bound randomness protocol 把 replay、context swap、zero-noise 與 ada
 | Public seed 與正式 DP 衝突 | Verifier 可扣除 noise，epsilon 為 infinity | 完成 privacy audit，提出 hidden seed 與 commit-before-challenge contract | Secret PRG/sampler 後續已在 4 維 Halo2 電路實作；EZKL 線仍使用公開種子，完整協定的 DP 證明尚待完成 |
 | 小資料／K=3/IID 證據不足 | 原計畫資料與 clients 規模有限 | 加入 CoverType、K=10、Dirichlet non-IID 與 90 runs | 尚非 production-scale federation，最多 10 clients |
 | Non-IID utility 明顯下降 | Retention 最低 0.762431 | 如實保留負面結果並加入 clipping-only control | 需自適應 clipping/noise 或更穩健的 FL 方法 |
-| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol context-bound protocol | 情境綁定與雜訊生成後續已在 4 維 Halo2 電路實作，重送由伺服器 ticket 拒絕；完整協定的安全證明尚待完成 |
+| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol | 情境綁定與雜訊生成後續已在 4 維 Halo2 電路實作，重送由伺服器 ticket 拒絕；完整協定的安全證明尚待完成 |
 | 合法界限內的 poisoning 可通過 | Bounded sign flip 接受率 100%，retention 0.179797 | 明確限制 update-audit 的安全主張 | 需 local-training provenance proof 或 robust aggregation |
 | 拒絕攻擊者也損害可用性 | 部分 strengthened trajectory retention 0.585848 | 同時報告 acceptance 與 utility | 仍需設計容錯、client availability 與安全間的權衡 |
 | 統計檢定力不足 | n=3 的最小 exact p=0.25，n=5 為 0.0625；Holm 顯著比較為 0 | 報告 paired effect、CI、exact test 與 Holm correction | 若要做母體推論或正式論文，需增加 seeds／獨立重跑 |

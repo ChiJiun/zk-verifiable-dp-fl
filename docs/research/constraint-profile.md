@@ -2,7 +2,7 @@
 
 這份文件整理目前 VDP-FL S2 前置實驗所收斂出的推薦 constraint profile，作為後續 ZK / EZKL 映射的規格草案。
 
-> 本文件描述 EZKL 約束線的早期規格。文中列為「尚未實作」的 secret PRG 與雜訊取樣，後續已在 4 維 Halo2 電路實作（見 `experiments/halo2_verifiable_randomness/`）；EZKL 約束線仍未包含。
+> 本文件描述 EZKL 約束線的早期規格。文中列為「尚未實作」「還差」或「下一階段」的秘密承諾、secret PRG、雜訊取樣與實際證明，後續已在 4 維 Halo2 線實作（見 `experiments/halo2_verifiable_randomness/`），理想離散機制的隱私會計見 `experiments/discrete_noise_accounting/`；完整協定的 DP 證明仍未完成，EZKL 約束線仍未包含這些項目。
 
 ## 1. 目標
 

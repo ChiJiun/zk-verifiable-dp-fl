@@ -79,6 +79,8 @@ def halo2_evidence(test_log):
             entry["submitted"] += 1
             entry["accepted"] += probe["gate"] == "accepted"
     tests = dict(re.findall(r"^test (\S+) \.\.\. (\w+)$", test_log.read_text(encoding="utf-8"), re.M))
+    if not probes or not tests or set(tests.values()) != {"ok"}:
+        raise ValueError("missing probe records, or the test log is empty or has failures")
     return {"multi_round_probes": probes, "circuit_tests": tests}
 
 

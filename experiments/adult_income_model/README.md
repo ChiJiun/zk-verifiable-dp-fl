@@ -88,8 +88,8 @@ python ezkl_pipeline.py
 
 ### 📊 向教授報告重點
 - **從 demo 到實戰**: minimal EZKL demo 使用範例模型，Adult Income model 完成真實資料集處理
-- **證明範圍**: 以約 45K 筆資料訓練的線性模型，對單筆推論產生 ZK 證明
-- **下一步明確**: quantization scale sweep 將測試不同 scale parameters，研究準確率與證明時間的權衡
+- **證明範圍**: 以 36,177 筆訓練資料（移除缺值後 45,222 筆的 80%）訓練的線性模型，對單筆推論產生 ZK 證明
+- **後續結果**: quantization scale sweep 已測試 scale 8／12／16，沒有觀察到對準確率或電路大小的影響
 
 ## 關鍵學習
 
