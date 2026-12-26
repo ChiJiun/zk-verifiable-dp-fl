@@ -49,7 +49,7 @@ def run_ezkl_pipeline():
     proof_path = Path("results/proof.json")
     
     if not model_path.exists():
-        print("❌ 找不到模型檔案！請先執行 python train_model.py")
+        print("❌ 找不到模型檔案！請先執行 python train_model_simple.py")
         return False
     
     os.makedirs("results", exist_ok=True)
@@ -95,9 +95,12 @@ def run_ezkl_pipeline():
         return False
     print("✅ 電路編譯完成")
     
-    # Step 4: Setup directly (may auto-download SRS)
-    print("\n[4/6] Skip get_srs - 直接執行 setup...")
-    print("  (Setup 可能會自動下載 SRS)")
+    # Step 4: 沒有 SRS 時產生測試用 SRS（單機自行產生，不可用於正式部署）
+    if srs_path.exists():
+        print("\n[4/6] 使用既有的 SRS")
+    else:
+        print("\n[4/6] 產生測試用 SRS...")
+        ezkl.gen_srs(str(srs_path), 17)
     
     # Step 5: Setup
     print("\n[5/6] Setup (生成 proving/verifying keys)...")

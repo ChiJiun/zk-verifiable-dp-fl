@@ -67,7 +67,7 @@ python -m pip install -r requirements.txt
 python experiments/proof_gated_round/run_actual_proof_gated_round.py --python <已安裝 torch 與 ezkl 的直譯器>
 ```
 
-UCI Adult 原始資料、衍生的 NumPy arrays、`*.key` 與 `*.srs` 不納入版控，相關 pipeline 會重新下載或產生。
+UCI Adult 原始資料、衍生的 NumPy arrays、`*.key` 與 `*.srs` 不納入版控，相關 pipeline 會重新下載或產生。重新產生的測試用 SRS 與金鑰不能驗證先前提交的 EZKL 證明。
 
 ### Docker
 

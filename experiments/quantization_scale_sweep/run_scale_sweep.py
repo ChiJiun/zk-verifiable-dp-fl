@@ -161,9 +161,7 @@ def run_ezkl_pipeline_for_scale(
     if ADULT_MODEL_SRS_PATH.exists():
         shutil.copy2(ADULT_MODEL_SRS_PATH, srs_path)
     else:
-        res = ezkl.get_srs(str(srs_path), str(settings_path))
-        if not res:
-            raise RuntimeError("get_srs failed")
+        ezkl.gen_srs(str(srs_path), 17)  # test SRS, same size as adult_income_model
 
     res = ezkl.setup(
         str(compiled_model_path),

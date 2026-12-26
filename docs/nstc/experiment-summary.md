@@ -28,9 +28,9 @@
 
 ### 2.1 建立 ZKML、FL 與 DP 基準
 
-基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.815699（修正前處理並重訓後；多數類比例為 0.7521），顯示小型模型可完成 actual proof，量化參數也會同時影響模型效能與證明成本。
+基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.815699（前處理修正並重訓後；多數類比例為 0.7521），顯示小型模型可完成 actual proof。三個 scale（8／12／16）的準確率只差 1 筆測試資料，電路大小相同，因此這項實驗沒有觀察到 scale 對準確率或證明成本的影響。
 
-FedAvg baseline 建立 K=3 的聯邦學習基準。修正前處理後，初始 accuracy 為 0.726147，第 3 輪最高為 0.816252，第 5 輪為 0.815478，確認聯邦學習本身可穩定收斂。
+FedAvg baseline 建立 K=3 的聯邦學習基準。前處理修正後，初始 accuracy 為 0.726147，第 3 輪最高為 0.816252，第 5 輪為 0.815478，確認聯邦學習本身可穩定收斂。
 
 DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 最終 accuracy 為 0.815036，仍接近 S0 的 0.815478；早期 epsilon sweep 用於比較趨勢，但當時尚未具備正式 accountant，後續由 Gaussian privacy accounting 重新校正其隱私意義。
 

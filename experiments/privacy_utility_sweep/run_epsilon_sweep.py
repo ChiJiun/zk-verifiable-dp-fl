@@ -48,11 +48,12 @@ def write_results(rows: list[dict[str, object]], output_path: Path) -> None:
 
 
 def write_summary(rows: list[dict[str, object]], output_path: Path) -> None:
-    best_row = max(rows, key=lambda row: row["best_accuracy"])
+    best = max(row["best_accuracy"] for row in rows)
+    best_epsilons = " / ".join(str(row["epsilon"]) for row in rows if row["best_accuracy"] == best)
     lines = [
         "# privacy-utility sweep Epsilon Sweep Summary",
         "",
-        f"- Best epsilon by accuracy: {best_row['epsilon']} -> {best_row['best_accuracy']:.6f}",
+        f"- Best epsilon by accuracy: {best_epsilons} -> {best:.6f}",
         "",
         "Note:",
         "- This sweep uses a simplified epsilon-to-noise mapping for baseline comparison.",

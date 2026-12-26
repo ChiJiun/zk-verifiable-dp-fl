@@ -63,7 +63,7 @@ python ezkl_pipeline.py
 ## 成果記錄
 
 - [x] 資料集大小: **45,222 筆** (UCI Adult Income 48,842 筆，移除缺值後)
-- [x] 特徵數: **9** (age, education_num, capital_gain, capital_loss, hours_per_week, 4個 occupation 特徵)
+- [x] 特徵數: **9** (age, education_num, capital_gain, capital_loss, hours_per_week, 以及 workclass、marital-status、occupation、sex 的編碼)
 - [x] 模型準確率: **81.58%** (測試集；多數類比例 75.21%)
 - [x] Proof 大小: **11.84 KB**
 - [x] 驗證結果: ✅ **通過**
@@ -75,7 +75,8 @@ python ezkl_pipeline.py
 1. **單筆推論**: 證明對一筆測試資料的線性模型推論依電路計算；不證明模型的訓練過程、訓練資料或準確率
 2. **輸入可見性**: 輸入與模型參數為 private，只公開輸出
 3. **防篡改**: 修改證明或其公開值會導致驗證失敗
-4. **可移植性**: 證明可以在任何地方驗證，不需要重新訓練
+4. **驗證所需檔案**: 驗證需要產生該證明時的驗證金鑰、settings 與 SRS，不需要重新訓練。`*.key` 與 `*.srs` 不納入版控，因此已提交的 `proof.json` 不能只靠 repo 驗證；重跑 `ezkl_pipeline.py` 會產生新的金鑰與證明
+5. **SRS 來源**: 以 `ezkl.gen_srs`（logrows 17）在單機產生的測試用 SRS，不是公開儀式的結果，不可用於正式部署
 
 ### 🎯 研究價值
 本週實驗建立了 VDP-FL 計畫的技術基礎：

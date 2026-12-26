@@ -2,11 +2,13 @@
 
 For every seed the Halo2 binary proves one four-dimensional update with q_clipped fixed to
 [1, -1, 0, 1] and publishes q_noisy. The implied noise q_noisy - q_clipped is then given to an EZKL
-circuit that checks only the squared norm and the additive relation, so both proofs are about the
-same numbers. The order of the two provers alternates by seed to balance background load.
+circuit that checks only the squared norm and the additive relation, so the acceptance results are
+about the same numbers. The order of the two provers alternates by seed to balance background load:
+on odd-indexed seeds the Halo2 timing comes from a second proof whose noise differs. The Halo2 secret,
+salt and challenge come from OsRng, so a seed does not reproduce q_noisy.
 
-The EZKL gate also receives four dishonest submissions, each judged from a real proof. The matching
-Halo2 evidence is the probe record of the committed multi-round run and the circuit test suite.
+The EZKL gate also receives four dishonest submissions, each judged from a real proof. They are not
+sent to the Halo2 gate; the matching Halo2 evidence is the probe record of the committed multi-round run and the circuit test suite.
 """
 from __future__ import annotations
 
@@ -144,8 +146,9 @@ def main():
     metrics["prove_ratio_halo2_over_ezkl"] = interval([r["halo2_prove_seconds"] / r["ezkl_prove_seconds"] for r in rows])
     summary = {
         "dimension": DIM, "q_clipped": Q_CLIPPED, "seeds": args.seeds,
-        "scope": "same four-dimensional numbers for both circuits; different proof systems (EZKL KZG, Zcash Halo2 IPA); "
-                 "not a reproduction of any published system",
+        "scope": "honest submissions use the same four-dimensional numbers in both circuits; dishonest submissions were sent to the EZKL gate only; "
+                 "halo2_timed_after_ezkl rows take their Halo2 timing from a second proof with different noise; q_noisy is not reproducible from the seed; "
+                 "different proof systems (EZKL KZG, Zcash Halo2 IPA); not a reproduction of any published system",
         "environment": {"platform": platform.platform(), "cpu_count": os.cpu_count(), "ezkl": ezkl.__version__,
                         "torch": torch.__version__},
         "ezkl_setup_seconds_including_onnx_export": ezkl_setup, "ezkl_rows": settings["num_rows"],

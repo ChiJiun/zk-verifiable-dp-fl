@@ -54,5 +54,7 @@ python run_scale_sweep.py
 
 ## 備註
 
+- 三個 scale 的準確率只差 1 筆測試資料（共 9,045 筆），電路列數與 `logrows` 相同；目前結果沒有顯示 scale 對準確率或證明成本的影響。
+- 每個 scale 只量測一次。目前提交的時間欄位量測時，同一台電腦另有其他工作，只供檢查，不可作為成本數字。
 - 目前 accuracy 是根據 Adult Income model 的純線性 ONNX 模型做量化後推論得到
 - 如果本機沒有 `ezkl`，腳本仍會輸出 accuracy CSV，但 prove/verify 欄位會標記為 skipped

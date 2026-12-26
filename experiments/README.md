@@ -11,7 +11,7 @@
 | `halo2_verifiable_randomness` | Actual Halo2：context-bound secret、Poseidon PRG、canonical sampler、clipping/noise relation | `cargo test --release --manifest-path experiments/halo2_verifiable_randomness/Cargo.toml` |
 | `discrete_noise_accounting` | 固定 `d=4, k=16` profile 的 exact PLD accountant | `centered_binomial_accountant.py`、`results/accounting_results.json` |
 | `actual_multiround_halo2` | 3 clients × 10 rounds × 5 seeds 的逐更新 proof 與磁碟模型鏈重驗 | `run_experiment.py`、`results_roundtrip/summary.json`、`results_committed/summary.json`（已提交程式的重跑） |
-| `matched_gate_comparison` | 同一批 4 維更新上，只驗證約束的 EZKL 閘與 Halo2 閘對各類提交的處理 | `run_matched_comparison.py`、`results/summary.json` |
+| `matched_gate_comparison` | 同一組誠實的 4 維數值分別以 EZKL 約束電路與 Halo2 電路證明；EZKL 閘另測四種不誠實提交，Halo2 端的拒絕證據取自既有探測與電路測試 | `run_matched_comparison.py`、`results/summary.json` |
 | `discrete_noise_utility` | 較小 epsilon 與不同客戶端數下的準確率（理想機制模擬，不產生證明） | `run_utility_sweep.py`、`results/summary.json` |
 | `cross_backend_reproducibility` | 多 seed、硬體 manifest、跨 OS CI | `run_halo2_seed_benchmark.py` |
 | `production_scaling` | 385–1,991 維 constraint cost 與 K/R scaling | `run_production_scaling.py` |

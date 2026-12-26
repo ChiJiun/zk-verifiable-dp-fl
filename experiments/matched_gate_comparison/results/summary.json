@@ -18,7 +18,7 @@
     50,
     51
   ],
-  "scope": "same four-dimensional numbers for both circuits; different proof systems (EZKL KZG, Zcash Halo2 IPA); not a reproduction of any published system",
+  "scope": "honest submissions use the same four-dimensional numbers in both circuits; dishonest submissions were sent to the EZKL gate only; halo2_timed_after_ezkl rows take their Halo2 timing from a second proof with different noise; q_noisy is not reproducible from the seed; different proof systems (EZKL KZG, Zcash Halo2 IPA); not a reproduction of any published system",
   "environment": {
     "platform": "Windows-11-10.0.26300-SP0",
     "cpu_count": 12,

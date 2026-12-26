@@ -79,7 +79,7 @@ def save_proving_time_chart(rows: list[dict[str, object]], output_path: Path) ->
         for scale, proving_time in zip(scales, proving_times):
             plt.text(scale, proving_time, f"{proving_time:.3f}s", ha="center", va="bottom", fontsize=9)
 
-        plt.title("baseline visualization Baseline: Scale vs Proving Time")
+        plt.title("Scale vs Proving Time (single run each; not a cost comparison)")
         plt.xlabel("Scale")
         plt.ylabel("Proving Time (sec)")
         plt.grid(True, linestyle="--", alpha=0.4)
@@ -125,6 +125,7 @@ def save_summary_markdown(rows: list[dict[str, object]], output_path: Path) -> N
         lines.append(
             f"- Fastest proving time: scale {fastest_row['scale']} -> {fastest_row['proving_time_sec']:.4f} sec"
         )
+        lines.append("- Each scale was timed once, on a machine running other work; do not read the differences as circuit cost.")
     else:
         lines.append("- Proving time: pending, because current CSV does not contain EZKL timing results")
 
