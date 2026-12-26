@@ -38,9 +38,9 @@ DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 �
 
 Clipping 與 noise-relation 實驗分別驗證 clipping 與 noise relation。兩項實驗各有 3/3 honest cases 通過、6/6 tampered cases 被拒絕，證明 DP update 可以拆成可測試的合法與非法條件。
 
-quantized-constraint analysis 將條件轉為 fixed-point integer constraint 時發現嚴重 rounding 問題：honest clipping 只有 5/9 精確成立，honest noise relation 為 0/9 精確成立。這表示直接把浮點等式搬進 ZK circuit 會誤拒合法更新。
+quantized-constraint analysis 將條件轉為 fixed-point integer constraint 時發現嚴重 rounding 問題：honest clipping 只有 7/9 精確成立，honest noise relation 為 1/9 精確成立。這表示直接把浮點等式搬進 ZK circuit 會誤拒合法更新。
 
-Canonical-witness 與 constraint-profile 實驗因此改用 canonical quantized witness：先分別量化 `q_clipped` 與 `q_noise`，再明確定義 `q_noisy = q_clipped + q_noise`。結果為 9/9 honest relation 成立、9/9 tampered relation 被拒絕。裁剪邊界另由 slack sweep 找到 `(4200, 73300) ppm` 的可行區間，固定採用 `4201 ppm` 後，推薦 profile 達成 9/9 honest accepted 與 18/18 tampered rejected。
+Canonical-witness 與 constraint-profile 實驗因此改用 canonical quantized witness：先分別量化 `q_clipped` 與 `q_noise`，再明確定義 `q_noisy = q_clipped + q_noise`。結果為 9/9 honest relation 成立、9/9 tampered relation 被拒絕。裁剪邊界的 slack sweep 在前處理修正後的可行區間為 `(592, 59800) ppm`。固定採用的 `4201 ppm` 是在 Adult 前處理修正前的掃描中選定（當時 honest 最大 excess 為 4200 ppm），修正後沒有重新調整，仍落在目前的可行區間內；推薦 profile 達成 9/9 honest accepted 與 18/18 tampered rejected。
 
 Artifact export 與 EZKL integration 將約束匯出成固定 JSON artifact、public/private inputs 與 backend bundle，再映射為 EZKL check model。Actual proof 中，honest profile 同時通過 proof、clip 與 relation；tampered profile 雖可對其算術輸出產生有效 proof，但 relation check 失敗，因而被 gate 拒絕。
 
@@ -112,12 +112,12 @@ context-bound randomness protocol 把 replay、context swap、zero-noise 與 ada
 
 | 問題 | 實驗證據 | 已採取的處理 | 尚未解決的部分 |
 |---|---|---|---|
-| 浮點條件無法直接轉成整數電路 | quantized-constraint analysis honest relation 0/9 精確成立 | Canonical quantized witness 與 fixed slack | 需在更多模型／尺度下驗證 slack 是否仍合適 |
+| 浮點條件無法直接轉成整數電路 | quantized-constraint analysis honest relation 1/9 精確成立 | Canonical quantized witness 與 fixed slack | 需在更多模型／尺度下驗證 slack 是否仍合適 |
 | ZKML 成本隨維度快速成長 | 15→650 維時 proving time 5.86 倍、key 約 28.4 倍 | 量測 rows、RSS、key、payload 並限制主張範圍 | 深度模型與完整 training circuit 成本仍未知 |
-| Public seed 與正式 DP 衝突 | Verifier 可扣除 noise，epsilon 為 infinity | 完成 privacy audit，提出 hidden seed 與 commit-before-challenge contract | Secret PRG/sampler 尚未進入 actual circuit，沒有 sampler-specific DP theorem |
+| Public seed 與正式 DP 衝突 | Verifier 可扣除 noise，epsilon 為 infinity | 完成 privacy audit，提出 hidden seed 與 commit-before-challenge contract | Secret PRG/sampler 後續已在 4 維 Halo2 電路實作；EZKL 線仍使用公開種子，完整協定的 DP 證明尚待完成 |
 | 小資料／K=3/IID 證據不足 | 原計畫資料與 clients 規模有限 | 加入 CoverType、K=10、Dirichlet non-IID 與 90 runs | 尚非 production-scale federation，最多 10 clients |
 | Non-IID utility 明顯下降 | Retention 最低 0.762431 | 如實保留負面結果並加入 clipping-only control | 需自適應 clipping/noise 或更穩健的 FL 方法 |
-| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol context-bound protocol | 尚未 circuit 化或完成密碼學安全證明 |
+| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol context-bound protocol | 情境綁定與雜訊生成後續已在 4 維 Halo2 電路實作，重送由伺服器 ticket 拒絕；完整協定的安全證明尚待完成 |
 | 合法界限內的 poisoning 可通過 | Bounded sign flip 接受率 100%，retention 0.179797 | 明確限制 update-audit 的安全主張 | 需 local-training provenance proof 或 robust aggregation |
 | 拒絕攻擊者也損害可用性 | 部分 strengthened trajectory retention 0.585848 | 同時報告 acceptance 與 utility | 仍需設計容錯、client availability 與安全間的權衡 |
 | 統計檢定力不足 | n=3 的最小 exact p=0.25，n=5 為 0.0625；Holm 顯著比較為 0 | 報告 paired effect、CI、exact test 與 Holm correction | 若要做母體推論或正式論文，需增加 seeds／獨立重跑 |

@@ -1,5 +1,5 @@
 """
-訓練極簡 MLP 模型並匯出為 ONNX（與 EZKL 最大兼容性）
+訓練線性模型並匯出為 ONNX
 """
 import torch
 import torch.nn as nn

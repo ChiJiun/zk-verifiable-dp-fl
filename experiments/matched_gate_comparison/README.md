@@ -22,6 +22,6 @@ python experiments/matched_gate_comparison/run_matched_comparison.py --halo2-bin
 ## 限制
 
 - 兩者的證明系統不同（EZKL 用 KZG，Halo2 線用 IPA），證明大小的差異不能只歸因於電路內容。
-- 執行時同一台電腦另有其他工作，`results/summary.json` 的時間只供檢查，不作為成本數字。
+- 執行時同一台電腦另有其他工作，`results/summary.json` 的時間只供檢查，不作為成本數字。兩者的計時範圍也不同：EZKL 的證明時間不含 witness 產生，Halo2 則包含電路 synthesis。
 - EZKL 電路代表「只檢查範數與加性關係」的做法，不是任何已發表系統的重現。
 - 重送的差異不是電路本身造成的。Halo2 線重送的證明在密碼學上仍然有效，是由伺服器的一次性 ticket 拒絕；EZKL 閘沒有配置這種狀態。EZKL 閘若另外記錄已收過的證明，也能擋下原樣重送；但它的公開陳述不含輪次與挑戰，無法辨識以相同數值重新產生的證明。

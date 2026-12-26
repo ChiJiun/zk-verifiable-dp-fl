@@ -64,5 +64,5 @@
 ## 產物政策
 
 - CSV、JSON、圖表與摘要若直接支撐報告主張，可以提交。
-- `*.key`、`*.srs`、Rust `target/`、下載資料、衍生 NumPy arrays、smoke/CI output 不提交；它們都能由腳本重建。
+- `*.key`、`*.srs`、Rust `target/`、下載資料、衍生 NumPy arrays、smoke/CI output 不提交；它們都能由腳本重新產生，但重新產生的金鑰不能驗證先前提交的 EZKL 證明。
 - 新增主張時，同步更新 [`docs/research/claim-evidence-map.md`](../docs/research/claim-evidence-map.md)。

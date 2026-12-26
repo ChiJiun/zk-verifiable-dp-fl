@@ -93,9 +93,8 @@ python ezkl_pipeline.py
 
 ## 關鍵學習
 
-### ⚠️ EZKL 模型限制
-- EZKL 10.2.7 **不支援** Sigmoid/ReLU 等激活函數
-- 必須使用純 Linear 模型 (無激活函數)
+### 模型選擇
+- 本實驗選用純線性模型（無激活函數）；這是實驗範圍的選擇，不是 EZKL 的限制
 - 訓練時使用 BCEWithLogitsLoss (內含 sigmoid)，但匯出時只含線性層
 
 ### 🛠️ API 參數修正
