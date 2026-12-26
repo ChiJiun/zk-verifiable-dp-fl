@@ -28,11 +28,11 @@
 
 ### 2.1 建立 ZKML、FL 與 DP 基準
 
-基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.841540，proving time 約 0.1391 秒，顯示小型模型可完成 actual proof，量化參數也會同時影響模型效能與證明成本。
+基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.815699（修正前處理並重訓後；多數類比例為 0.7521），顯示小型模型可完成 actual proof，量化參數也會同時影響模型效能與證明成本。
 
-FedAvg baseline 建立 K=3 的聯邦學習基準。初始 accuracy 為 0.694851，第 2 輪最高為 0.845122，第 5 輪為 0.842051，平均每輪 1.0171 秒，確認聯邦學習本身可穩定收斂。
+FedAvg baseline 建立 K=3 的聯邦學習基準。修正前處理後，初始 accuracy 為 0.726147，第 3 輪最高為 0.816252，第 5 輪為 0.815478，確認聯邦學習本身可穩定收斂。
 
-DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 最終 accuracy 為 0.838776，仍接近 S0 的 0.842051；早期 epsilon sweep 用於比較趨勢，但當時尚未具備正式 accountant，後續由 Gaussian privacy accounting 重新校正其隱私意義。
+DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 最終 accuracy 為 0.815036，仍接近 S0 的 0.815478；早期 epsilon sweep 用於比較趨勢，但當時尚未具備正式 accountant，後續由 Gaussian privacy accounting 重新校正其隱私意義。
 
 ### 2.2 把 DP update 轉成可驗證約束
 
@@ -46,7 +46,7 @@ Artifact export 與 EZKL integration 將約束匯出成固定 JSON artifact、pu
 
 ### 2.3 讓驗證結果實際控制聯邦聚合
 
-Proof-gated aggregation 實驗建立驗證後才聚合的流程。三個 clients 中，兩個合法更新被接受，一個 tampered client 被拒絕。被接受的 aggregate 回寫 global model 後，下一輪 accuracy 為 0.839697；未過濾的 aggregation 為 0.836831。這個單次差距不能視為一般性優勢，但證明 proof/check 已不只是離線檢查，而能改變實際 round outcome。
+Proof-gated aggregation 實驗建立驗證後才聚合的流程。三個 clients 中，兩個合法更新被接受，一個 tampered client 被拒絕。被接受的 aggregate 回寫 global model 後，下一輪 accuracy 為 0.808071；未過濾的 aggregation 為 0.808292。兩者幾乎相同，不能視為證明閘帶來準確率優勢，但證明 proof/check 已不只是離線檢查，而能改變實際 round outcome。
 
 ### 2.4 擴展資料集與量測 ZK 成本
 
