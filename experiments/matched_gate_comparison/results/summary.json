@@ -1,0 +1,385 @@
+{
+  "dimension": 4,
+  "q_clipped": [
+    1,
+    -1,
+    0,
+    1
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "scope": "same four-dimensional numbers for both circuits; different proof systems (EZKL KZG, Zcash Halo2 IPA); not a reproduction of any published system",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cpu_count": 12,
+    "ezkl": "10.2.7",
+    "torch": "2.9.1+cpu"
+  },
+  "ezkl_setup_seconds_including_onnx_export": 19.621784200076945,
+  "ezkl_rows": 39,
+  "ezkl_logrows": 7,
+  "halo2_circuit_k": 13,
+  "metrics": {
+    "ezkl_prove_seconds": {
+      "mean": 0.3657538499799557,
+      "ci95_half_width": 0.20578249039853747,
+      "min": 0.1342644999967888,
+      "max": 0.9677411000011489
+    },
+    "ezkl_verify_seconds": {
+      "mean": 0.06545733000384643,
+      "ci95_half_width": 0.02691421736665061,
+      "min": 0.02362550003454089,
+      "max": 0.12297739996574819
+    },
+    "halo2_prove_seconds": {
+      "mean": 9.24002704,
+      "ci95_half_width": 1.3679637921897965,
+      "min": 6.6966830999999996,
+      "max": 12.6324659
+    },
+    "halo2_verify_seconds": {
+      "mean": 0.17440266,
+      "ci95_half_width": 0.06469081974637819,
+      "min": 0.0665301,
+      "max": 0.3083455
+    },
+    "halo2_keygen_seconds": {
+      "mean": 10.39829053,
+      "ci95_half_width": 2.2292657127898168,
+      "min": 7.5719193,
+      "max": 18.5436369
+    },
+    "prove_ratio_halo2_over_ezkl": {
+      "mean": 37.40960191924206,
+      "ci95_half_width": 15.40355358943695,
+      "min": 10.75646616640302,
+      "max": 79.13243262555709
+    }
+  },
+  "ezkl_gate_submissions": {
+    "honest": {
+      "submitted": 10,
+      "accepted": 10
+    },
+    "proof_kept_vector_replaced": {
+      "submitted": 10,
+      "accepted": 0
+    },
+    "no_noise_added": {
+      "submitted": 10,
+      "accepted": 10
+    },
+    "oversized_noise": {
+      "submitted": 10,
+      "accepted": 10
+    },
+    "earlier_submission_resent": {
+      "submitted": 9,
+      "accepted": 9
+    }
+  },
+  "halo2_gate_evidence": {
+    "multi_round_probes": {
+      "duplicate_submission": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "client_swap": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "round_swap": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "model_swap": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "noisy_update_tamper": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "corrupt_proof": {
+        "submitted": 150,
+        "accepted": 0
+      },
+      "retry_after_failure": {
+        "submitted": 150,
+        "accepted": 0
+      }
+    },
+    "circuit_tests": {
+      "federated::tests::client_commits_at_most_once_per_round": "ok",
+      "federated::tests::model_binding_and_accepted_only_aggregation": "ok",
+      "federated::tests::model_json_roundtrip_preserves_exact_hash_input": "ok",
+      "federated::tests::second_challenge_for_the_same_client_and_round_is_refused": "ok",
+      "federated::tests::failed_attempt_consumes_ticket_and_context_is_checked": "ok",
+      "tests::honest_decomposition_reproduces_the_public_noise": "ok",
+      "tests::swapped_round_context_is_rejected": "ok",
+      "tests::honest_circuit_is_satisfied": "ok",
+      "tests::dishonest_zero_noise_bits_are_rejected_by_the_decomposition": "ok",
+      "tests::unregistered_secret_is_rejected": "ok",
+      "tests::out_of_range_coordinate_within_the_norm_bound_is_rejected": "ok",
+      "tests::tampered_noisy_update_is_rejected": "ok",
+      "tests::update_changed_after_the_commitment_is_rejected": "ok",
+      "federated::tests::training_is_data_dependent_and_satisfies_circuit_range": "ok",
+      "tests::dishonest_running_sum_without_noise_is_rejected": "ok",
+      "tests::dishonest_alias_decomposition_is_rejected_by_the_canonical_check": "ok",
+      "tests::zero_noise_forgery_is_rejected": "ok",
+      "tests::dishonest_witnesses_do_not_yield_verifying_proofs": "ok"
+    }
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "q_noisy": [
+        1,
+        0,
+        0,
+        3
+      ],
+      "halo2_timed_after_ezkl": false,
+      "ezkl_prove_seconds": 0.5503066999372095,
+      "ezkl_verify_seconds": 0.03459950000979006,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 8.8030266,
+      "halo2_verify_seconds": 0.300189,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 9.1215895,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true
+      }
+    },
+    {
+      "seed": 43,
+      "q_noisy": [
+        -2,
+        3,
+        3,
+        -6
+      ],
+      "halo2_timed_after_ezkl": true,
+      "ezkl_prove_seconds": 0.25604739994741976,
+      "ezkl_verify_seconds": 0.1179699000203982,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 12.6324659,
+      "halo2_verify_seconds": 0.3083455,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 9.17483,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 44,
+      "q_noisy": [
+        2,
+        0,
+        1,
+        -7
+      ],
+      "halo2_timed_after_ezkl": false,
+      "ezkl_prove_seconds": 0.1342644999967888,
+      "ezkl_verify_seconds": 0.02362550003454089,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 10.6246765,
+      "halo2_verify_seconds": 0.1280209,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 18.5436369,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 45,
+      "q_noisy": [
+        -3,
+        0,
+        2,
+        1
+      ],
+      "halo2_timed_after_ezkl": true,
+      "ezkl_prove_seconds": 0.7340093000093475,
+      "ezkl_verify_seconds": 0.03264949994627386,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 11.1603738,
+      "halo2_verify_seconds": 0.2565333,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 11.0390501,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 46,
+      "q_noisy": [
+        1,
+        -1,
+        -3,
+        3
+      ],
+      "halo2_timed_after_ezkl": false,
+      "ezkl_prove_seconds": 0.9677411000011489,
+      "ezkl_verify_seconds": 0.12297739996574819,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 10.4094744,
+      "halo2_verify_seconds": 0.1440489,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 10.3367954,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 47,
+      "q_noisy": [
+        1,
+        1,
+        0,
+        4
+      ],
+      "halo2_timed_after_ezkl": true,
+      "ezkl_prove_seconds": 0.23868829989805818,
+      "ezkl_verify_seconds": 0.11008200002834201,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 8.0099907,
+      "halo2_verify_seconds": 0.0665301,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 11.261979,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 48,
+      "q_noisy": [
+        1,
+        -3,
+        7,
+        0
+      ],
+      "halo2_timed_after_ezkl": false,
+      "ezkl_prove_seconds": 0.28668120002839714,
+      "ezkl_verify_seconds": 0.057362499996088445,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 8.1423307,
+      "halo2_verify_seconds": 0.1295617,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 9.2680491,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 49,
+      "q_noisy": [
+        -1,
+        -5,
+        -2,
+        4
+      ],
+      "halo2_timed_after_ezkl": true,
+      "ezkl_prove_seconds": 0.1612944999942556,
+      "ezkl_verify_seconds": 0.05735320004168898,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 8.9037347,
+      "halo2_verify_seconds": 0.2258505,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 7.5719193,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 50,
+      "q_noisy": [
+        -1,
+        -3,
+        2,
+        -1
+      ],
+      "halo2_timed_after_ezkl": false,
+      "ezkl_prove_seconds": 0.13539810001384467,
+      "ezkl_verify_seconds": 0.05968609999399632,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 7.017514,
+      "halo2_verify_seconds": 0.0802075,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 9.9724855,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    },
+    {
+      "seed": 51,
+      "q_noisy": [
+        -2,
+        -4,
+        8,
+        -4
+      ],
+      "halo2_timed_after_ezkl": true,
+      "ezkl_prove_seconds": 0.193107399973087,
+      "ezkl_verify_seconds": 0.038267700001597404,
+      "ezkl_proof_bytes": 2080,
+      "halo2_prove_seconds": 6.6966830999999996,
+      "halo2_verify_seconds": 0.1047392,
+      "halo2_proof_bytes": 3840,
+      "halo2_keygen_seconds": 7.6925705,
+      "submissions": {
+        "honest": true,
+        "proof_kept_vector_replaced": false,
+        "no_noise_added": true,
+        "oversized_noise": true,
+        "earlier_submission_resent": true
+      }
+    }
+  ]
+}

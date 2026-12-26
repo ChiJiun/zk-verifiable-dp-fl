@@ -30,7 +30,7 @@
 
 ## 目錄
 
-- `experiments/`：35 個研究單元，閱讀順序見[實驗索引](experiments/README.md)。
+- `experiments/`：37 個研究單元，閱讀順序見[實驗索引](experiments/README.md)。
 - `docs/nstc/final-report/`：結案報告的 LaTeX 原始檔與 PDF。
 - `docs/research/`：威脅模型與主張—證據對照。
 - `scripts/check_repository.py`：CI 使用的 repository 檢查。

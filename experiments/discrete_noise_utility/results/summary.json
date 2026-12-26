@@ -1,0 +1,309 @@
+{
+  "delta": 1e-05,
+  "rounds": 10,
+  "dimension": 4,
+  "quantization_unit": 0.1,
+  "scope": "simulation of the ideal mechanism; no proofs; synthetic data; non-adaptive composition",
+  "rows": [
+    {
+      "clients": 3,
+      "k": null,
+      "epsilon_upper": null,
+      "seeds": 50,
+      "accuracy_mean": 0.9528125,
+      "ci95_half_width": 0.007636628624505779,
+      "accuracy_min": 0.873046875,
+      "accuracy_max": 0.994140625
+    },
+    {
+      "clients": 3,
+      "k": 16,
+      "epsilon_upper": 28.840668652857307,
+      "seeds": 50,
+      "accuracy_mean": 0.8265234375,
+      "ci95_half_width": 0.020924135869112764,
+      "accuracy_min": 0.609375,
+      "accuracy_max": 0.94140625
+    },
+    {
+      "clients": 3,
+      "k": 32,
+      "epsilon_upper": 17.979537846001165,
+      "seeds": 50,
+      "accuracy_mean": 0.774453125,
+      "ci95_half_width": 0.03275092505697511,
+      "accuracy_min": 0.513671875,
+      "accuracy_max": 0.966796875
+    },
+    {
+      "clients": 3,
+      "k": 64,
+      "epsilon_upper": 11.54136086667196,
+      "seeds": 50,
+      "accuracy_mean": 0.729140625,
+      "ci95_half_width": 0.0408892854649559,
+      "accuracy_min": 0.431640625,
+      "accuracy_max": 0.94921875
+    },
+    {
+      "clients": 3,
+      "k": 128,
+      "epsilon_upper": 7.558167286981766,
+      "seeds": 50,
+      "accuracy_mean": 0.6273828125,
+      "ci95_half_width": 0.045207522428134,
+      "accuracy_min": 0.150390625,
+      "accuracy_max": 0.87890625
+    },
+    {
+      "clients": 3,
+      "k": 256,
+      "epsilon_upper": 5.025425517580019,
+      "seeds": 50,
+      "accuracy_mean": 0.615390625,
+      "ci95_half_width": 0.0397195923813993,
+      "accuracy_min": 0.30078125,
+      "accuracy_max": 0.90234375
+    },
+    {
+      "clients": 10,
+      "k": null,
+      "epsilon_upper": null,
+      "seeds": 50,
+      "accuracy_mean": 0.965234375,
+      "ci95_half_width": 0.00424659496860951,
+      "accuracy_min": 0.923828125,
+      "accuracy_max": 1.0
+    },
+    {
+      "clients": 10,
+      "k": 16,
+      "epsilon_upper": 28.840668652857307,
+      "seeds": 50,
+      "accuracy_mean": 0.9031640625,
+      "ci95_half_width": 0.013716644498412476,
+      "accuracy_min": 0.763671875,
+      "accuracy_max": 0.9765625
+    },
+    {
+      "clients": 10,
+      "k": 32,
+      "epsilon_upper": 17.979537846001165,
+      "seeds": 50,
+      "accuracy_mean": 0.8510546875,
+      "ci95_half_width": 0.018850381585531553,
+      "accuracy_min": 0.689453125,
+      "accuracy_max": 0.984375
+    },
+    {
+      "clients": 10,
+      "k": 64,
+      "epsilon_upper": 11.54136086667196,
+      "seeds": 50,
+      "accuracy_mean": 0.830859375,
+      "ci95_half_width": 0.024730945779817288,
+      "accuracy_min": 0.580078125,
+      "accuracy_max": 0.966796875
+    },
+    {
+      "clients": 10,
+      "k": 128,
+      "epsilon_upper": 7.558167286981766,
+      "seeds": 50,
+      "accuracy_mean": 0.76203125,
+      "ci95_half_width": 0.04409204873537706,
+      "accuracy_min": 0.318359375,
+      "accuracy_max": 0.955078125
+    },
+    {
+      "clients": 10,
+      "k": 256,
+      "epsilon_upper": 5.025425517580019,
+      "seeds": 50,
+      "accuracy_mean": 0.6944140625,
+      "ci95_half_width": 0.03556922009218015,
+      "accuracy_min": 0.40625,
+      "accuracy_max": 0.875
+    },
+    {
+      "clients": 30,
+      "k": null,
+      "epsilon_upper": null,
+      "seeds": 50,
+      "accuracy_mean": 0.973671875,
+      "ci95_half_width": 0.0027770359548212825,
+      "accuracy_min": 0.94921875,
+      "accuracy_max": 0.994140625
+    },
+    {
+      "clients": 30,
+      "k": 16,
+      "epsilon_upper": 28.840668652857307,
+      "seeds": 50,
+      "accuracy_mean": 0.9453125,
+      "ci95_half_width": 0.006691003609815549,
+      "accuracy_min": 0.873046875,
+      "accuracy_max": 0.990234375
+    },
+    {
+      "clients": 30,
+      "k": 32,
+      "epsilon_upper": 17.979537846001165,
+      "seeds": 50,
+      "accuracy_mean": 0.9153125,
+      "ci95_half_width": 0.012465250118333234,
+      "accuracy_min": 0.8125,
+      "accuracy_max": 0.986328125
+    },
+    {
+      "clients": 30,
+      "k": 64,
+      "epsilon_upper": 11.54136086667196,
+      "seeds": 50,
+      "accuracy_mean": 0.9039453125,
+      "ci95_half_width": 0.013864646115838422,
+      "accuracy_min": 0.75,
+      "accuracy_max": 0.978515625
+    },
+    {
+      "clients": 30,
+      "k": 128,
+      "epsilon_upper": 7.558167286981766,
+      "seeds": 50,
+      "accuracy_mean": 0.839453125,
+      "ci95_half_width": 0.02353582153219604,
+      "accuracy_min": 0.607421875,
+      "accuracy_max": 0.970703125
+    },
+    {
+      "clients": 30,
+      "k": 256,
+      "epsilon_upper": 5.025425517580019,
+      "seeds": 50,
+      "accuracy_mean": 0.77203125,
+      "ci95_half_width": 0.030459788165137582,
+      "accuracy_min": 0.466796875,
+      "accuracy_max": 0.962890625
+    },
+    {
+      "clients": 100,
+      "k": null,
+      "epsilon_upper": null,
+      "seeds": 50,
+      "accuracy_mean": 0.976640625,
+      "ci95_half_width": 0.0023387883679605757,
+      "accuracy_min": 0.951171875,
+      "accuracy_max": 0.9921875
+    },
+    {
+      "clients": 100,
+      "k": 16,
+      "epsilon_upper": 28.840668652857307,
+      "seeds": 50,
+      "accuracy_mean": 0.9608984375,
+      "ci95_half_width": 0.00505444656532638,
+      "accuracy_min": 0.904296875,
+      "accuracy_max": 0.986328125
+    },
+    {
+      "clients": 100,
+      "k": 32,
+      "epsilon_upper": 17.979537846001165,
+      "seeds": 50,
+      "accuracy_mean": 0.9530859375,
+      "ci95_half_width": 0.00672333738265441,
+      "accuracy_min": 0.892578125,
+      "accuracy_max": 0.98828125
+    },
+    {
+      "clients": 100,
+      "k": 64,
+      "epsilon_upper": 11.54136086667196,
+      "seeds": 50,
+      "accuracy_mean": 0.93953125,
+      "ci95_half_width": 0.007564322815211149,
+      "accuracy_min": 0.880859375,
+      "accuracy_max": 0.98828125
+    },
+    {
+      "clients": 100,
+      "k": 128,
+      "epsilon_upper": 7.558167286981766,
+      "seeds": 50,
+      "accuracy_mean": 0.910859375,
+      "ci95_half_width": 0.011988002385207861,
+      "accuracy_min": 0.791015625,
+      "accuracy_max": 0.984375
+    },
+    {
+      "clients": 100,
+      "k": 256,
+      "epsilon_upper": 5.025425517580019,
+      "seeds": 50,
+      "accuracy_mean": 0.880078125,
+      "ci95_half_width": 0.01920306117228783,
+      "accuracy_min": 0.626953125,
+      "accuracy_max": 0.98046875
+    },
+    {
+      "clients": 300,
+      "k": null,
+      "epsilon_upper": null,
+      "seeds": 50,
+      "accuracy_mean": 0.9789453125,
+      "ci95_half_width": 0.0016028386986315646,
+      "accuracy_min": 0.9609375,
+      "accuracy_max": 0.98828125
+    },
+    {
+      "clients": 300,
+      "k": 16,
+      "epsilon_upper": 28.840668652857307,
+      "seeds": 50,
+      "accuracy_mean": 0.973359375,
+      "ci95_half_width": 0.003765950510856016,
+      "accuracy_min": 0.94140625,
+      "accuracy_max": 0.99609375
+    },
+    {
+      "clients": 300,
+      "k": 32,
+      "epsilon_upper": 17.979537846001165,
+      "seeds": 50,
+      "accuracy_mean": 0.968984375,
+      "ci95_half_width": 0.0038385160447823507,
+      "accuracy_min": 0.9375,
+      "accuracy_max": 0.9921875
+    },
+    {
+      "clients": 300,
+      "k": 64,
+      "epsilon_upper": 11.54136086667196,
+      "seeds": 50,
+      "accuracy_mean": 0.9663671875,
+      "ci95_half_width": 0.005953318325682713,
+      "accuracy_min": 0.908203125,
+      "accuracy_max": 0.998046875
+    },
+    {
+      "clients": 300,
+      "k": 128,
+      "epsilon_upper": 7.558167286981766,
+      "seeds": 50,
+      "accuracy_mean": 0.9457421875,
+      "ci95_half_width": 0.008545070040630064,
+      "accuracy_min": 0.84375,
+      "accuracy_max": 1.0
+    },
+    {
+      "clients": 300,
+      "k": 256,
+      "epsilon_upper": 5.025425517580019,
+      "seeds": 50,
+      "accuracy_mean": 0.9284375,
+      "ci95_half_width": 0.0095976070502436,
+      "accuracy_min": 0.830078125,
+      "accuracy_max": 0.982421875
+    }
+  ]
+}

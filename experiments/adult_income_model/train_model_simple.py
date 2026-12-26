@@ -124,6 +124,7 @@ def export_to_onnx(model, sample_input, output_path='models/adult_income_model.o
     print(f"  輸出: {[out.name for out in onnx_model.graph.output]}")
 
 if __name__ == "__main__":
+    torch.manual_seed(42)  # 固定種子以便重現
     print("="*60)
     print("Adult Income model - 訓練 Adult Income 模型（簡化版）")
     print("="*60)

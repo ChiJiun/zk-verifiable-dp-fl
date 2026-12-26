@@ -3,7 +3,7 @@
 ## 目標
 ✅ UCI Adult Income 資料處理  
 ✅ 切分成 `K=3` clients，作為後續 FL baseline 輸入  
-✅ 訓練小型 MLP  
+✅ 訓練線性模型  
 ✅ 匯出 ONNX  
 ✅ gen-settings → compile → setup → prove → verify
 
@@ -30,13 +30,13 @@ python data_preprocessing.py
 從專案根目錄：
 
 ```bash
-python experiments/adult_income_model/train_model.py
+python experiments/adult_income_model/train_model_simple.py
 ```
 
 或先進入資料夾：
 
 ```bash
-python train_model.py
+python train_model_simple.py
 ```
 
 ### 3. EZKL Pipeline
@@ -62,20 +62,19 @@ python ezkl_pipeline.py
 
 ## 成果記錄
 
-- [x] 資料集大小: **48,842 筆** (UCI Adult Income)
+- [x] 資料集大小: **45,222 筆** (UCI Adult Income 48,842 筆，移除缺值後)
 - [x] 特徵數: **9** (age, education_num, capital_gain, capital_loss, hours_per_week, 4個 occupation 特徵)
-- [x] 模型準確率: **84.47%** (測試集)
-- [x] Proof 大小: **11.83 KB**
-- [x] Proving time: 約 2-3 秒
+- [x] 模型準確率: **81.58%** (測試集；多數類比例 75.21%)
+- [x] Proof 大小: **11.84 KB**
 - [x] 驗證結果: ✅ **通過**
 
 ## 證明的意義
 
 ### 🔐 技術成就
-這個 11.83 KB 的證明檔案 ([proof.json](results/proof.json)) 代表：
-1. **完整性驗證**: 證明模型確實在這 48,842 筆數據上訓練，且達到 84.47% 準確率
-2. **隱私保護**: 驗證者不需要看到原始數據，只需要這個證明
-3. **防篡改**: 任何對數據或模型的修改都會導致驗證失敗
+這個 11.84 KB 的證明檔案 ([proof.json](results/proof.json)) 代表：
+1. **單筆推論**: 證明對一筆測試資料的線性模型推論依電路計算；不證明模型的訓練過程、訓練資料或準確率
+2. **輸入可見性**: 輸入與模型參數為 private，只公開輸出
+3. **防篡改**: 修改證明或其公開值會導致驗證失敗
 4. **可移植性**: 證明可以在任何地方驗證，不需要重新訓練
 
 ### 🎯 研究價值
@@ -88,7 +87,7 @@ python ezkl_pipeline.py
 
 ### 📊 向教授報告重點
 - **從 demo 到實戰**: minimal EZKL demo 使用範例模型，Adult Income model 完成真實資料集處理
-- **規模化驗證**: 48K+ 樣本的 ML 模型成功生成 ZK 證明
+- **證明範圍**: 以約 45K 筆資料訓練的線性模型，對單筆推論產生 ZK 證明
 - **下一步明確**: quantization scale sweep 將測試不同 scale parameters，研究準確率與證明時間的權衡
 
 ## 關鍵學習
@@ -119,8 +118,8 @@ adult_income_model/
 │   │   ├── client_2_y.npy
 │   │   └── metadata.json           # client 資料分配摘要
 │   └── processed/
-│       ├── X_train.npy (39,073筆)
-│       ├── X_test.npy (9,769筆)
+│       ├── X_train.npy (36,177筆)
+│       ├── X_test.npy (9,045筆)
 │       ├── y_train.npy
 │       └── y_test.npy
 ├── models/
@@ -130,7 +129,7 @@ adult_income_model/
 │   ├── network.ezkl                # 編譯後電路
 │   └── kzg.srs                     # KZG commitment 參數
 ├── results/
-│   ├── proof.json (11.83 KB)       # 零知識證明
+│   ├── proof.json (11.84 KB)       # 零知識證明
 │   ├── vk.key                      # 驗證金鑰
 │   └── pk.key                      # 證明金鑰
 ├── data_preprocessing.py
