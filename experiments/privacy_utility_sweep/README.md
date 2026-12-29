@@ -33,5 +33,6 @@ python generate_epsilon_chart.py
 
 ## 重要說明
 
+- 目前提交的時間欄位量測時，同一台電腦另有其他工作，只供檢查，不可作為成本數字。
 - 目前這版使用簡化的 `epsilon -> noise_multiplier` baseline 對應
 - 可用於比較趨勢，但不能直接視為正式 DP accountant 結果

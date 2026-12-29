@@ -32,4 +32,5 @@ python generate_charts.py
 
 ## 備註
 
+- 證明時間取自 scale sweep 的單次量測，當時同一台電腦另有其他工作；圖中 scale 之間的時間差異不可解讀為電路成本。
 - 如果 quantization scale sweep CSV 還沒有 `proving_time_sec`，腳本仍會產出 proving time 圖，但會明確標示資料待補

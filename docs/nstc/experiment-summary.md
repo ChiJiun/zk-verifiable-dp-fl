@@ -28,25 +28,25 @@
 
 ### 2.1 建立 ZKML、FL 與 DP 基準
 
-基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.841540，proving time 約 0.1391 秒，顯示小型模型可完成 actual proof，量化參數也會同時影響模型效能與證明成本。
+基礎 ZKML 與模型實驗建立 PyTorch → ONNX → EZKL settings/compile/setup → prove/verify 的最小流程，並測試量化 scale。Adult Income 實驗中，`scale=8` 的 quantized accuracy 為 0.815699（前處理修正並重訓後；多數類比例為 0.7521），顯示小型模型可完成 actual proof。三個 scale（8／12／16）的準確率只差 1 筆測試資料，電路大小相同，因此這項實驗沒有觀察到 scale 對準確率或證明成本的影響。
 
-FedAvg baseline 建立 K=3 的聯邦學習基準。初始 accuracy 為 0.694851，第 2 輪最高為 0.845122，第 5 輪為 0.842051，平均每輪 1.0171 秒，確認聯邦學習本身可穩定收斂。
+FedAvg baseline 建立 K=3 的聯邦學習基準。前處理修正後，初始 accuracy 為 0.726147，第 3 輪最高為 0.816252，第 5 輪為 0.815478，確認聯邦學習本身可穩定收斂。
 
-DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 最終 accuracy 為 0.838776，仍接近 S0 的 0.842051；早期 epsilon sweep 用於比較趨勢，但當時尚未具備正式 accountant，後續由 Gaussian privacy accounting 重新校正其隱私意義。
+DP baseline 與 privacy–utility 實驗加入 clipping 與 seeded noise。S1 最終 accuracy 為 0.815036，仍接近 S0 的 0.815478；早期 epsilon sweep 用於比較趨勢，但當時尚未具備正式 accountant，後續由 Gaussian privacy accounting 重新校正其隱私意義。
 
 ### 2.2 把 DP update 轉成可驗證約束
 
 Clipping 與 noise-relation 實驗分別驗證 clipping 與 noise relation。兩項實驗各有 3/3 honest cases 通過、6/6 tampered cases 被拒絕，證明 DP update 可以拆成可測試的合法與非法條件。
 
-quantized-constraint analysis 將條件轉為 fixed-point integer constraint 時發現嚴重 rounding 問題：honest clipping 只有 5/9 精確成立，honest noise relation 為 0/9 精確成立。這表示直接把浮點等式搬進 ZK circuit 會誤拒合法更新。
+quantized-constraint analysis 將條件轉為 fixed-point integer constraint 時發現嚴重 rounding 問題：honest clipping 只有 7/9 精確成立，honest noise relation 為 1/9 精確成立。這表示直接把浮點等式搬進 ZK circuit 會誤拒合法更新。
 
-Canonical-witness 與 constraint-profile 實驗因此改用 canonical quantized witness：先分別量化 `q_clipped` 與 `q_noise`，再明確定義 `q_noisy = q_clipped + q_noise`。結果為 9/9 honest relation 成立、9/9 tampered relation 被拒絕。裁剪邊界另由 slack sweep 找到 `(4200, 73300) ppm` 的可行區間，固定採用 `4201 ppm` 後，推薦 profile 達成 9/9 honest accepted 與 18/18 tampered rejected。
+Canonical-witness 與 constraint-profile 實驗因此改用 canonical quantized witness：先分別量化 `q_clipped` 與 `q_noise`，再明確定義 `q_noisy = q_clipped + q_noise`。結果為 9/9 honest relation 成立、9/9 tampered relation 被拒絕。裁剪邊界的 slack sweep 在前處理修正後的可行區間為 `(592, 59800) ppm`。固定採用的 `4201 ppm` 是在 Adult 前處理修正前的掃描中選定（當時 honest 最大 excess 為 4200 ppm），修正後沒有重新調整，仍落在目前的可行區間內；推薦 profile 達成 9/9 honest accepted 與 18/18 tampered rejected。
 
 Artifact export 與 EZKL integration 將約束匯出成固定 JSON artifact、public/private inputs 與 backend bundle，再映射為 EZKL check model。Actual proof 中，honest profile 同時通過 proof、clip 與 relation；tampered profile 雖可對其算術輸出產生有效 proof，但 relation check 失敗，因而被 gate 拒絕。
 
 ### 2.3 讓驗證結果實際控制聯邦聚合
 
-Proof-gated aggregation 實驗建立驗證後才聚合的流程。三個 clients 中，兩個合法更新被接受，一個 tampered client 被拒絕。被接受的 aggregate 回寫 global model 後，下一輪 accuracy 為 0.839697；未過濾的 aggregation 為 0.836831。這個單次差距不能視為一般性優勢，但證明 proof/check 已不只是離線檢查，而能改變實際 round outcome。
+Proof-gated aggregation 實驗建立驗證後才聚合的流程。三個 clients 中，兩個合法更新被接受，一個 tampered client 被拒絕。被接受的 aggregate 回寫 global model 後，下一輪 accuracy 為 0.808071；未過濾的 aggregation 為 0.808292。兩者幾乎相同，不能視為證明閘帶來準確率優勢，但證明 proof/check 已不只是離線檢查，而能改變實際 round outcome。
 
 ### 2.4 擴展資料集與量測 ZK 成本
 
@@ -106,18 +106,18 @@ context-bound randomness protocol 把 replay、context swap、zero-noise 與 ada
 4. **補足資料與規模證據。** 實驗涵蓋 16 個資料集、581,012 筆大型資料、最多 10 clients、IID 與兩種 Dirichlet non-IID partition。
 5. **把 ZKML 成本轉成可量化結果。** Proving time、verification time、proof size、circuit rows、proving key、RSS 與 payload 均有實測資料，不再只使用「成本可接受」的抽象描述。
 6. **找出不能成立的過度主張。** Public seed 沒有有限 epsilon，bounded sign flip 不能被目前 gate 阻擋，深度模型與完整 local-training circuit 也尚未驗證。
-7. **提高結果的可重現性。** experimental-rigor audit 確認 27/27、90/90、48/48 與 1,440/1,440 核心矩陣完整、主鍵無重複，並保留環境版本及 SHA-256 manifest；privacy、threat、rigor 與 randomness 模組的 regression tests 亦為 31/31 通過。
+7. **提高結果的可重現性。** experimental-rigor audit 確認 27/27、90/90、48/48 與 1,440/1,440 核心矩陣完整、主鍵無重複，並保留環境版本及 SHA-256 manifest；privacy、threat、rigor、randomness、CoverType 與 non-IID 六個模組的 regression tests 亦為 31/31 通過。
 
 ## 四、過程中遇到的問題、處理方式與剩餘限制
 
 | 問題 | 實驗證據 | 已採取的處理 | 尚未解決的部分 |
 |---|---|---|---|
-| 浮點條件無法直接轉成整數電路 | quantized-constraint analysis honest relation 0/9 精確成立 | Canonical quantized witness 與 fixed slack | 需在更多模型／尺度下驗證 slack 是否仍合適 |
+| 浮點條件無法直接轉成整數電路 | quantized-constraint analysis honest relation 1/9 精確成立 | Canonical quantized witness 與 fixed slack | 需在更多模型／尺度下驗證 slack 是否仍合適 |
 | ZKML 成本隨維度快速成長 | 15→650 維時 proving time 5.86 倍、key 約 28.4 倍 | 量測 rows、RSS、key、payload 並限制主張範圍 | 深度模型與完整 training circuit 成本仍未知 |
-| Public seed 與正式 DP 衝突 | Verifier 可扣除 noise，epsilon 為 infinity | 完成 privacy audit，提出 hidden seed 與 commit-before-challenge contract | Secret PRG/sampler 尚未進入 actual circuit，沒有 sampler-specific DP theorem |
+| Public seed 與正式 DP 衝突 | Verifier 可扣除 noise，epsilon 為 infinity | 完成 privacy audit，提出 hidden seed 與 commit-before-challenge contract | Secret PRG/sampler 後續已在 4 維 Halo2 電路實作；EZKL 線仍使用公開種子，完整協定的 DP 證明尚待完成 |
 | 小資料／K=3/IID 證據不足 | 原計畫資料與 clients 規模有限 | 加入 CoverType、K=10、Dirichlet non-IID 與 90 runs | 尚非 production-scale federation，最多 10 clients |
 | Non-IID utility 明顯下降 | Retention 最低 0.762431 | 如實保留負面結果並加入 clipping-only control | 需自適應 clipping/noise 或更穩健的 FL 方法 |
-| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol context-bound protocol | 尚未 circuit 化或完成密碼學安全證明 |
+| Replay 與 zero-noise 可通過原 gate | Current gate 接受率皆為 100% | Strengthened policy 與 context-bound randomness protocol | 情境綁定與雜訊生成後續已在 4 維 Halo2 電路實作，重送由伺服器 ticket 拒絕；完整協定的安全證明尚待完成 |
 | 合法界限內的 poisoning 可通過 | Bounded sign flip 接受率 100%，retention 0.179797 | 明確限制 update-audit 的安全主張 | 需 local-training provenance proof 或 robust aggregation |
 | 拒絕攻擊者也損害可用性 | 部分 strengthened trajectory retention 0.585848 | 同時報告 acceptance 與 utility | 仍需設計容錯、client availability 與安全間的權衡 |
 | 統計檢定力不足 | n=3 的最小 exact p=0.25，n=5 為 0.0625；Holm 顯著比較為 0 | 報告 paired effect、CI、exact test 與 Holm correction | 若要做母體推論或正式論文，需增加 seeds／獨立重跑 |

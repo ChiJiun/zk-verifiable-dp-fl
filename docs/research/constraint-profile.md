@@ -2,6 +2,8 @@
 
 這份文件整理目前 VDP-FL S2 前置實驗所收斂出的推薦 constraint profile，作為後續 ZK / EZKL 映射的規格草案。
 
+> 本文件描述 EZKL 約束線的早期規格。文中列為「尚未實作」「還差」或「下一階段」的秘密承諾、secret PRG、雜訊取樣與實際證明，後續已在 4 維 Halo2 線實作（見 `experiments/halo2_verifiable_randomness/`），理想離散機制的隱私會計見 `experiments/discrete_noise_accounting/`；完整協定的 DP 證明仍未完成，EZKL 約束線仍未包含這些項目。
+
 ## 1. 目標
 
 希望固定一組在目前實驗中表現穩定的條件：
@@ -103,8 +105,8 @@ for all i:
 
 來自 canonical-witness analysis / constraint-profile selection 的觀察：
 
-- honest 最大 clipping excess：`4200 ppm`
-- tampered 最小 clipping excess：`73300 ppm`
+- honest 最大 clipping excess：`592 ppm`
+- tampered 最小 clipping excess：`59800 ppm`
 - 使用 `slack_ppm = 4201` 時：
   - honest `9/9` 通過
   - tampered `18/18` 被拒絕
@@ -112,10 +114,10 @@ for all i:
 因此目前存在明顯安全區間：
 
 ```text
-4200 ppm < slack_ppm < 73300 ppm
+592 ppm < slack_ppm < 59800 ppm
 ```
 
-`4201 ppm` 是目前最保守且可行的候選值。
+`4201 ppm` 是在 Adult 前處理修正前的掃描中選定（當時 honest 最大 excess 為 4200 ppm），修正後沒有重新調整，仍落在目前的可行區間內。
 
 ## 7. Artifact 對應
 
