@@ -14,10 +14,10 @@
 
 ## Paired robustness gain over mean
 
-| Robust aggregator | Retention gain | Exact sign-flip p |
-|---|---:|---:|
-| coordinate_median | 0.1988 ± 0.0404 | 0.0020 |
-| trimmed_mean | 0.1541 ± 0.0306 | 0.0020 |
+| Robust aggregator | Retention gain | Exact sign-flip p | Holm-adjusted p (2 comparisons) |
+|---|---:|---:|---:|
+| coordinate_median | 0.1988 ± 0.0404 | 0.0020 (0.001953) | 0.003906 |
+| trimmed_mean | 0.1541 ± 0.0306 | 0.0020 (0.001953) | 0.003906 |
 
 ## Scope
 
