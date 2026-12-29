@@ -60,6 +60,6 @@
 - [x] AI 協助揭露文字已準備。
 - [x] 將報告整理成唯一的送件正文（`final-report/final-report.tex`）。
 - [ ] 在送件系統核對自動產生的封面欄位、上傳檔案與校內要求，並請指導教授確認。
-- [ ] 親自核對 `final-report/ref.bib` 的每一條文獻（見 `experiment-design-audit.md` F5）。
+- [x] 親自核對 `final-report/ref.bib` 的每一條文獻（見 `experiment-design-audit.md` F5）。
 - [ ] 由作者逐項重跑或抽驗主張—證據表。
-- [ ] 決定 repository 授權並加入 `LICENSE`。
+- [x] 決定 repository 授權並加入 `LICENSE`（MIT）。

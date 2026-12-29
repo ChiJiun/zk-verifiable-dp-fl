@@ -25,12 +25,12 @@ EXP = REPO / "experiments"
 
 plt.rcParams.update(
     {
-        "font.size": 8.5,
-        "axes.titlesize": 9,
-        "axes.labelsize": 8.5,
-        "xtick.labelsize": 7.5,
-        "ytick.labelsize": 7.5,
-        "legend.fontsize": 7.5,
+        "font.size": 10,
+        "axes.titlesize": 10.5,
+        "axes.labelsize": 9.5,
+        "xtick.labelsize": 8.5,
+        "ytick.labelsize": 8.5,
+        "legend.fontsize": 8.5,
         "savefig.dpi": 300,
     }
 )
@@ -136,7 +136,7 @@ def multiround_halo2() -> None:
     totals = [sum(p["attack"] == key for run in runs for p in run["probes"]) for key, _ in probes]
     axes[2].barh([label for _, label in probes], counts, color="#14b8a6")
     for i, (count, total) in enumerate(zip(counts, totals)):
-        axes[2].text(count * 0.97, i, f"{count}/{total}", ha="right", va="center", fontsize=7, color="white")
+        axes[2].text(count * 0.97, i, f"{count}/{total}", ha="right", va="center", fontsize=8.5, color="white")
     axes[2].invert_yaxis()
     axes[2].set(xlabel="Rejected probes", title="Negative probes rejected")
     for axis in axes:
